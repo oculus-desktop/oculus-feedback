@@ -1,28 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Copyright 2019–2022 elementary, Inc. <contact@elementary.io> -->
 <component type="desktop-application">
-  <id>io.elementary.feedback</id>
-  <launchable type="desktop-id">io.elementary.feedback.desktop</launchable>
-  <translation type="gettext">io.elementary.feedback</translation>
+  <id>com.oculusdesktop.feedback</id>
+  <launchable type="desktop-id">com.oculusdesktop.feedback.desktop</launchable>
+  <translation type="gettext">com.oculusdesktop.feedback</translation>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>GPL-3.0+</project_license>
 
   <name>Feedback</name>
   <summary>File issue reports</summary>
   <description>
-    <p>Browse installed components by category and quickly find their online issue trackers.</p>
+    <p>Browse installed components by category and report a problem with Oculus Desktop. Reports go to the Oculus Desktop issue tracker with the component and your OS version filled in.</p>
+    <p>Based on upstream work by elementary, Inc.</p>
   </description>
 
-  <screenshots>
-    <screenshot type="default">
-      <caption>Filter components by category</caption>
-      <image>https://raw.githubusercontent.com/elementary/feedback/8.0.0/data/screenshot.png</image>
-    </screenshot>
-    <screenshot>
-      <caption>Select from a list with icons</caption>
-      <image>https://raw.githubusercontent.com/elementary/feedback/8.0.0/data/screenshot-settings.png</image>
-    </screenshot>
-  </screenshots>
 
   <branding>
     <color type="primary">#68b723</color>
@@ -33,7 +24,7 @@
   <content_rating type="oars-1.1" />
 
   <provides>
-    <binary>io.elementary.feedback</binary>
+    <binary>com.oculusdesktop.feedback</binary>
   </provides>
 
   <recommends>
@@ -45,17 +36,14 @@
     <control>touch</control>
   </supports>
 
-  <url type="homepage">https://elementary.io/</url>
-  <url type="bugtracker">https://github.com/elementary/feedback/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/feedback/discussions</url>
-  <url type="translate">https://l10n.elementary.io/projects/feedback</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_at_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.1.1" date="2026-02-05" urgency="medium">
@@ -67,7 +55,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/feedback/issues/129">feedback_repo_row_construct: assertion 'url != NULL' failed</issue>
+        <issue>feedback_repo_row_construct: assertion 'url != NULL' failed</issue>
       </issues>
     </release>
 
@@ -99,7 +87,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/feedback/issues/103">"System -> Report a Problem" could do with a minor rework</issue>
+        <issue>"System -> Report a Problem" could do with a minor rework</issue>
       </issues>
     </release>
 
@@ -112,8 +100,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/feedback/issues/67">Search</issue>
-        <issue url="https://github.com/elementary/feedback/issues/89">Remove highlighting over the title</issue>
+        <issue>Search</issue>
+        <issue>Remove highlighting over the title</issue>
       </issues>
     </release>
 
@@ -128,8 +116,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/feedback/issues/1">Show in the Applications Menu</issue>
-        <issue url="https://github.com/elementary/feedback/issues/52">Include Feedback, Fonts, and Shortcuts in apps</issue>
+        <issue>Show in the Applications Menu</issue>
+        <issue>Include Feedback, Fonts, and Shortcuts in apps</issue>
       </issues>
     </release>
 

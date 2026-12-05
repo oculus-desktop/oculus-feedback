@@ -11,13 +11,13 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     public MainWindow (Gtk.Application application) {
         Object (
             application: application,
-            icon_name: "io.elementary.feedback",
+            icon_name: "com.oculusdesktop.feedback",
             title: _("Feedback")
         );
     }
 
     construct {
-        var image_icon = new Gtk.Image.from_icon_name ("io.elementary.feedback") {
+        var image_icon = new Gtk.Image.from_icon_name ("com.oculusdesktop.feedback") {
             pixel_size = 48,
             valign = Gtk.Align.START
         };
@@ -128,13 +128,17 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
                     placeholder_stack.visible_child = placeholder;
                 });
 
-                appstream_pool.get_components_by_extends ("io.elementary.settings").as_array ().foreach ((component) => {
-                    append_row_from_component (component, SETTINGS);
-                });
+                foreach (unowned string host in SETTINGS_HOSTS) {
+                    appstream_pool.get_components_by_extends (host).as_array ().foreach ((component) => {
+                        append_row_from_component (component, SETTINGS);
+                    });
+                }
 
-                appstream_pool.get_components_by_extends ("io.elementary.wingpanel").as_array ().foreach ((component) => {
-                    append_row_from_component (component, PANEL);
-                });
+                foreach (unowned string host in PANEL_HOSTS) {
+                    appstream_pool.get_components_by_extends (host).as_array ().foreach ((component) => {
+                        append_row_from_component (component, PANEL);
+                    });
+                }
             } catch (Error e) {
                 critical (e.message);
             }
@@ -281,7 +285,13 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             component.name,
             icon_from_appstream_component (component),
             category,
-            url
+            Feedback.ReportUrl.build (
+                component.id,
+                component.name,
+                url,
+                Environment.get_os_info (OsInfoKey.PRETTY_NAME) ?? "",
+                Environment.get_variable ("XDG_SESSION_TYPE") ?? ""
+            )
         );
 
         listbox.append (repo_row);
@@ -367,16 +377,40 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         return ((RepoRow) row1).title.collate (((RepoRow) row2).title);
     }
 
+    // Components that host Settings pages and Wingpanel indicators (AppStream <extends>).
+    // The io.elementary.* names are the pre-rename IDs; both are queried until every package ships the
+    // com.oculusdesktop.* IDs.
+    static string[] SETTINGS_HOSTS = { "com.oculusdesktop.settings", "io.elementary.settings" };
+    static string[] PANEL_HOSTS = { "com.oculusdesktop.wingpanel", "io.elementary.wingpanel" };
+
+    // The apps Oculus Desktop ships by default (see os-image preinstall.list), under their current and
+    // pre-rename IDs. Ids that are not installed simply match nothing.
     static string[] app_entries = {
+         "com.oculusdesktop.software",
+         "com.oculusdesktop.calculator",
+         "com.oculusdesktop.calendar",
+         "com.oculusdesktop.camera",
+         "com.oculusdesktop.capnet-assist",
+         "com.oculusdesktop.code",
+         "com.oculusdesktop.feedback",
+         "com.oculusdesktop.files",
+         "com.oculusdesktop.mail",
+         "com.oculusdesktop.maps",
+         "com.oculusdesktop.monitor",
+         "com.oculusdesktop.music",
+         "com.oculusdesktop.photos",
+         "com.oculusdesktop.screenshot",
+         "com.oculusdesktop.settings",
+         "com.oculusdesktop.shortcut-overlay",
+         "com.oculusdesktop.tasks",
+         "com.oculusdesktop.terminal",
+         "com.oculusdesktop.videos",
          "io.elementary.appcenter",
          "io.elementary.calculator",
          "io.elementary.calendar",
          "io.elementary.camera",
+         "io.elementary.capnet-assist",
          "io.elementary.code",
-         "io.elementary.feedback",
-         "org.gnome.Epiphany",
-         "org.gnome.font-viewer",
-         "org.gnome.Papers",
          "io.elementary.files",
          "io.elementary.mail",
          "io.elementary.maps",
@@ -388,7 +422,11 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
          "io.elementary.shortcut-overlay",
          "io.elementary.tasks",
          "io.elementary.terminal",
-         "io.elementary.videos"
+         "io.elementary.videos",
+         "org.gnome.Epiphany",
+         "org.gnome.FileRoller",
+         "org.gnome.font-viewer",
+         "org.gnome.Papers"
     };
 
     public enum Category {

@@ -1,9 +1,8 @@
 # Feedback
-[![Translation status](https://l10n.elementary.io/widgets/desktop/-/feedback/svg-badge.svg)](https://l10n.elementary.io/engage/desktop/?utm_source=widget)
+Report a problem with Oculus Desktop: pick a component and Feedback opens a pre-filled issue on the
+[Oculus Desktop issue tracker](https://github.com/oculus-desktop/os-image/issues).
 
-GitHub Issue Reporter
-
-![Feedback Screenshot](data/screenshot.png?raw=true)
+Based on upstream work by elementary, Inc. ([elementary/feedback](https://github.com/elementary/feedback)).
 
 ## Building, Testing, and Installation
 
@@ -21,7 +20,7 @@ Run `meson build` to configure the build environment. Change to the build direct
     cd build
     ninja
 
-To install, use `ninja install`, then execute with `io.elementary.feedback`
+To install, use `ninja install`, then execute with `com.oculusdesktop.feedback`
 
     ninja install
-    io.elementary.feedback
+    com.oculusdesktop.feedback

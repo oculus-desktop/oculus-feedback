@@ -23,13 +23,13 @@ public class Feedback.Application : Gtk.Application {
 
     public Application () {
         Object (
-            application_id: "io.elementary.feedback",
+            application_id: "com.oculusdesktop.feedback",
             flags: ApplicationFlags.FLAGS_NONE
         );
     }
 
     static construct {
-        settings = new Settings ("io.elementary.feedback");
+        settings = new Settings ("com.oculusdesktop.feedback");
         GLib.Intl.setlocale (LocaleCategory.ALL, "");
         GLib.Intl.bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
         GLib.Intl.bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");

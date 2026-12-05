@@ -3,12 +3,12 @@ Version=1.0
 Type=Application
 
 Name=Feedback
-Comment=Report a problem
+Comment=Report a problem with Oculus Desktop
 Categories=Development;Utility;
 Keywords=bug;issue;report;
 
-Icon=io.elementary.feedback
-Exec=io.elementary.feedback
+Icon=com.oculusdesktop.feedback
+Exec=com.oculusdesktop.feedback
 Terminal=false
 StartupNotify=true
 OnlyShowIn=Pantheon;

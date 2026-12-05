@@ -1,5 +1,5 @@
 project(
-    'io.elementary.feedback',
+    'com.oculusdesktop.feedback',
     'vala', 'c',
     version: '8.1.1',
     meson_version: '>=0.58.0'
@@ -27,6 +27,7 @@ executable(
     'src/MainWindow.vala',
     'src/Widgets/CategoryRow.vala',
     'src/Widgets/RepoRow.vala',
+    'src/ReportUrl.vala',
     config_file,
     dependencies: [
         appstream_dep,
@@ -41,5 +42,6 @@ executable(
 
 subdir('data')
 subdir('po')
+subdir('test')
 
 gnome.post_install(glib_compile_schemas: true)
