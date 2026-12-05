@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-05 18:31+0000\n"
+"POT-Creation-Date: 2026-12-05 21:07+0000\n"
 "PO-Revision-Date: 2024-09-20 09:43+0000\n"
 "Last-Translator: Sabri Sür <sabrisur97@gmail.com>\n"
 "Language-Team: Turkish <https://l10n.elementary.io/projects/desktop/feedback-"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "X-Generator: Weblate 5.6.2\n"
 
-#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:6
+#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:5
 msgid "Feedback"
 msgstr "Geri Bildirim"
 
@@ -29,90 +29,102 @@ msgstr "Dosya sorun raporları"
 
 #: data/feedback.metainfo.xml.in:13
 msgid ""
-"Browse installed components by category and quickly find their online issue "
-"trackers."
+"Browse installed components by category and report a problem with Oculus "
+"Desktop. Reports go to the Oculus Desktop issue tracker with the component "
+"and your OS version filled in."
 msgstr ""
-"Yüklü bileşenlere kategoriye göre göz atın ve çevrimiçi sorun izleyicilerini "
-"hızla bulun."
 
-#: data/feedback.metainfo.xml.in:18
-msgid "Filter components by category"
-msgstr "Bileşenleri kategoriye göre filtrele"
+#: data/feedback.metainfo.xml.in:14
+msgid "Based on upstream work by elementary, Inc."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:22
-msgid "Select from a list with icons"
-msgstr "Simgeli bir listeden seçim yapın"
+#: data/feedback.metainfo.xml.in:44
+msgid "Oculus Desktop Project"
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:55
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/feedback.metainfo.xml.in:63 data/feedback.metainfo.xml.in:76
-#: data/feedback.metainfo.xml.in:86 data/feedback.metainfo.xml.in:95
-#: data/feedback.metainfo.xml.in:108 data/feedback.metainfo.xml.in:122
-#: data/feedback.metainfo.xml.in:148
+#: data/feedback.metainfo.xml.in:51 data/feedback.metainfo.xml.in:64
+#: data/feedback.metainfo.xml.in:74 data/feedback.metainfo.xml.in:83
+#: data/feedback.metainfo.xml.in:96 data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:136
 msgid "Improvements:"
 msgstr "İyileştirmeler:"
 
-#: data/feedback.metainfo.xml.in:65
+#: data/feedback.metainfo.xml.in:53
 msgid "Improved screen reader accessibility"
 msgstr ""
 
-#: data/feedback.metainfo.xml.in:66 data/feedback.metainfo.xml.in:79
-#: data/feedback.metainfo.xml.in:88 data/feedback.metainfo.xml.in:98
-#: data/feedback.metainfo.xml.in:111 data/feedback.metainfo.xml.in:127
-#: data/feedback.metainfo.xml.in:141 data/feedback.metainfo.xml.in:155
+#: data/feedback.metainfo.xml.in:54 data/feedback.metainfo.xml.in:67
+#: data/feedback.metainfo.xml.in:76 data/feedback.metainfo.xml.in:86
+#: data/feedback.metainfo.xml.in:99 data/feedback.metainfo.xml.in:115
+#: data/feedback.metainfo.xml.in:129 data/feedback.metainfo.xml.in:143
 msgid "Updated translations"
 msgstr "Çeviriler güncellendi"
 
-#: data/feedback.metainfo.xml.in:78
+#: data/feedback.metainfo.xml.in:66
 msgid "Add Maps and Monitor"
 msgstr ""
 
-#: data/feedback.metainfo.xml.in:97
+#: data/feedback.metainfo.xml.in:85
 msgid "Fix missing help when a search has no results"
 msgstr "Bir aramanın sonucu olmadığında eksik yardımı düzeltin"
 
-#: data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:98
 msgid "Don't include apps or addons in Desktop category"
 msgstr "Masaüstü kategorisine uygulama veya eklentileri dahil etme"
 
-#: data/feedback.metainfo.xml.in:124
+#: data/feedback.metainfo.xml.in:112
 msgid "Launch instantly"
 msgstr "Hemen başlat"
 
-#: data/feedback.metainfo.xml.in:125
+#: data/feedback.metainfo.xml.in:113
 msgid "Improved keyboard navigation and add double-click launch"
 msgstr "Klavye gezintisi iyileştirildi ve çift tıklamayla başlatma eklendi"
 
-#: data/feedback.metainfo.xml.in:126
+#: data/feedback.metainfo.xml.in:114
 msgid "Improve responsiveness for small displays"
 msgstr "Küçük ekranlar için yanıt hızı iyileştirildi"
 
-#: data/feedback.metainfo.xml.in:138 data/feedback.metainfo.xml.in:153
+#: data/feedback.metainfo.xml.in:126 data/feedback.metainfo.xml.in:141
 msgid "Minor updates:"
 msgstr "Küçük güncellemeler:"
 
-#: data/feedback.metainfo.xml.in:140
+#: data/feedback.metainfo.xml.in:128
 msgid "Make sure we fetch all addons for System Settings and the Panel"
 msgstr ""
 "Sistem Ayarları ve Panel için tüm eklentileri getirdiğimizden emin olun"
 
-#: data/feedback.metainfo.xml.in:150
+#: data/feedback.metainfo.xml.in:138
 msgid "Avoid focus stealing prevention when opening a web browser"
 msgstr "Bir web tarayıcısı açarken odak çalma önlemesinden kaçın"
 
-#: data/feedback.metainfo.xml.in:151
+#: data/feedback.metainfo.xml.in:139
 msgid "Show more entries under Desktop Components"
 msgstr "Masaüstü Bileşenleri altında daha fazla girdi göster"
 
-#: data/feedback.desktop.in:7
-msgid "Report a problem"
+#: data/feedback.desktop.in:6
+#, fuzzy
+msgid "Report a problem with Oculus Desktop"
 msgstr "Bir sorun bildirin"
 
-#: data/feedback.desktop.in:9
+#: data/feedback.desktop.in:8
 msgid "bug;issue;report;"
 msgstr "hata;sorun;rapor;"
+
+#~ msgid ""
+#~ "Browse installed components by category and quickly find their online "
+#~ "issue trackers."
+#~ msgstr ""
+#~ "Yüklü bileşenlere kategoriye göre göz atın ve çevrimiçi sorun "
+#~ "izleyicilerini hızla bulun."
+
+#~ msgid "Filter components by category"
+#~ msgstr "Bileşenleri kategoriye göre filtrele"
+
+#~ msgid "Select from a list with icons"
+#~ msgstr "Simgeli bir listeden seçim yapın"
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."
 
 #~ msgid "Add several missing components"
 #~ msgstr "Birkaç eksik bileşen eklendi"

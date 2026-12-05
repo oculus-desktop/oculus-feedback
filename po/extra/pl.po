@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-05 18:31+0000\n"
+"POT-Creation-Date: 2026-12-05 21:07+0000\n"
 "PO-Revision-Date: 2025-07-07 19:55+0000\n"
 "Last-Translator: Marcin Serwin <marcin@serwin.dev>\n"
 "Language-Team: Polish <https://l10n.elementaryos.org/projects/desktop/"
@@ -20,7 +20,7 @@ msgstr ""
 "|| n%100>=20) ? 1 : 2;\n"
 "X-Generator: Weblate 5.11.4\n"
 
-#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:6
+#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:5
 msgid "Feedback"
 msgstr "Wyraź opinię"
 
@@ -30,93 +30,105 @@ msgstr "Zgłoszenia problemów z plikami"
 
 #: data/feedback.metainfo.xml.in:13
 msgid ""
-"Browse installed components by category and quickly find their online issue "
-"trackers."
+"Browse installed components by category and report a problem with Oculus "
+"Desktop. Reports go to the Oculus Desktop issue tracker with the component "
+"and your OS version filled in."
 msgstr ""
-"Przeglądanie zainstalowanych komponentów ze względu na kategorię i szybkie "
-"znajdowanie ich stron do zgłaszania problemów."
 
-#: data/feedback.metainfo.xml.in:18
-msgid "Filter components by category"
-msgstr "Filtrowanie komponentów ze względu na kategorię"
+#: data/feedback.metainfo.xml.in:14
+msgid "Based on upstream work by elementary, Inc."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:22
-msgid "Select from a list with icons"
-msgstr "Wybieranie z listy z ikonami"
+#: data/feedback.metainfo.xml.in:44
+msgid "Oculus Desktop Project"
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:55
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/feedback.metainfo.xml.in:63 data/feedback.metainfo.xml.in:76
-#: data/feedback.metainfo.xml.in:86 data/feedback.metainfo.xml.in:95
-#: data/feedback.metainfo.xml.in:108 data/feedback.metainfo.xml.in:122
-#: data/feedback.metainfo.xml.in:148
+#: data/feedback.metainfo.xml.in:51 data/feedback.metainfo.xml.in:64
+#: data/feedback.metainfo.xml.in:74 data/feedback.metainfo.xml.in:83
+#: data/feedback.metainfo.xml.in:96 data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:136
 msgid "Improvements:"
 msgstr "Ulepszenia:"
 
-#: data/feedback.metainfo.xml.in:65
+#: data/feedback.metainfo.xml.in:53
 msgid "Improved screen reader accessibility"
 msgstr ""
 
-#: data/feedback.metainfo.xml.in:66 data/feedback.metainfo.xml.in:79
-#: data/feedback.metainfo.xml.in:88 data/feedback.metainfo.xml.in:98
-#: data/feedback.metainfo.xml.in:111 data/feedback.metainfo.xml.in:127
-#: data/feedback.metainfo.xml.in:141 data/feedback.metainfo.xml.in:155
+#: data/feedback.metainfo.xml.in:54 data/feedback.metainfo.xml.in:67
+#: data/feedback.metainfo.xml.in:76 data/feedback.metainfo.xml.in:86
+#: data/feedback.metainfo.xml.in:99 data/feedback.metainfo.xml.in:115
+#: data/feedback.metainfo.xml.in:129 data/feedback.metainfo.xml.in:143
 msgid "Updated translations"
 msgstr "Zaktualizowano tłumaczenia"
 
-#: data/feedback.metainfo.xml.in:78
+#: data/feedback.metainfo.xml.in:66
 msgid "Add Maps and Monitor"
 msgstr ""
 
-#: data/feedback.metainfo.xml.in:97
+#: data/feedback.metainfo.xml.in:85
 msgid "Fix missing help when a search has no results"
 msgstr "Naprawiono brakującą pomoc gdy wyszukiwanie nie zwróci rezultatów"
 
-#: data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:98
 msgid "Don't include apps or addons in Desktop category"
 msgstr "Aplikacje i dodatki zostały usunięte z kategorii Komputer"
 
-#: data/feedback.metainfo.xml.in:124
+#: data/feedback.metainfo.xml.in:112
 msgid "Launch instantly"
 msgstr "Natychmiastowe włączenie"
 
-#: data/feedback.metainfo.xml.in:125
+#: data/feedback.metainfo.xml.in:113
 msgid "Improved keyboard navigation and add double-click launch"
 msgstr ""
 "Poprawiono nawigację klawiaturą i dodano włączenie podwójnym kliknięciem"
 
-#: data/feedback.metainfo.xml.in:126
+#: data/feedback.metainfo.xml.in:114
 msgid "Improve responsiveness for small displays"
 msgstr "Poprawiono responsywność na małych ekranach"
 
-#: data/feedback.metainfo.xml.in:138 data/feedback.metainfo.xml.in:153
+#: data/feedback.metainfo.xml.in:126 data/feedback.metainfo.xml.in:141
 msgid "Minor updates:"
 msgstr "Mniejsze aktualizacje:"
 
-#: data/feedback.metainfo.xml.in:140
+#: data/feedback.metainfo.xml.in:128
 msgid "Make sure we fetch all addons for System Settings and the Panel"
 msgstr ""
 "Upewniono się, że wszystkie rozszerzenia Ustawień systemowych i Panelu są "
 "pobrane"
 
-#: data/feedback.metainfo.xml.in:150
+#: data/feedback.metainfo.xml.in:138
 msgid "Avoid focus stealing prevention when opening a web browser"
 msgstr ""
 "Uniknięto zapobieganiu kradzieży skupienia podczas otwierania przeglądarki"
 
-#: data/feedback.metainfo.xml.in:151
+#: data/feedback.metainfo.xml.in:139
 msgid "Show more entries under Desktop Components"
 msgstr "Pokazano więcej wpisów w Komponentach pulpitu"
 
-#: data/feedback.desktop.in:7
-msgid "Report a problem"
+#: data/feedback.desktop.in:6
+#, fuzzy
+msgid "Report a problem with Oculus Desktop"
 msgstr "Zgłoś problem"
 
-#: data/feedback.desktop.in:9
+#: data/feedback.desktop.in:8
 msgid "bug;issue;report;"
 msgstr "bug;problem;zgłoszenie;"
+
+#~ msgid ""
+#~ "Browse installed components by category and quickly find their online "
+#~ "issue trackers."
+#~ msgstr ""
+#~ "Przeglądanie zainstalowanych komponentów ze względu na kategorię i "
+#~ "szybkie znajdowanie ich stron do zgłaszania problemów."
+
+#~ msgid "Filter components by category"
+#~ msgstr "Filtrowanie komponentów ze względu na kategorię"
+
+#~ msgid "Select from a list with icons"
+#~ msgstr "Wybieranie z listy z ikonami"
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."
 
 #~ msgid "Add several missing components"
 #~ msgstr "Dodano kilka brakujących komponentów"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-05 18:31+0000\n"
+"POT-Creation-Date: 2026-12-05 21:07+0000\n"
 "PO-Revision-Date: 2026-03-02 01:51+0000\n"
 "Last-Translator: Kisaragi Hiu <mail@kisaragi-hiu.com>\n"
 "Language-Team: Chinese (Traditional Han script) <https://"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Generator: Weblate 5.11.4\n"
 
-#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:6
+#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:5
 msgid "Feedback"
 msgstr "回饋"
 
@@ -29,84 +29,96 @@ msgstr "傳送錯誤回報"
 
 #: data/feedback.metainfo.xml.in:13
 msgid ""
-"Browse installed components by category and quickly find their online issue "
-"trackers."
-msgstr "依分類瀏覽已安裝的部件並快速找到它們的線上問題追蹤平台。"
+"Browse installed components by category and report a problem with Oculus "
+"Desktop. Reports go to the Oculus Desktop issue tracker with the component "
+"and your OS version filled in."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:18
-msgid "Filter components by category"
-msgstr "依分類過濾部件"
+#: data/feedback.metainfo.xml.in:14
+msgid "Based on upstream work by elementary, Inc."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:22
-msgid "Select from a list with icons"
-msgstr "從有圖示的列表中做選擇"
+#: data/feedback.metainfo.xml.in:44
+msgid "Oculus Desktop Project"
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:55
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/feedback.metainfo.xml.in:63 data/feedback.metainfo.xml.in:76
-#: data/feedback.metainfo.xml.in:86 data/feedback.metainfo.xml.in:95
-#: data/feedback.metainfo.xml.in:108 data/feedback.metainfo.xml.in:122
-#: data/feedback.metainfo.xml.in:148
+#: data/feedback.metainfo.xml.in:51 data/feedback.metainfo.xml.in:64
+#: data/feedback.metainfo.xml.in:74 data/feedback.metainfo.xml.in:83
+#: data/feedback.metainfo.xml.in:96 data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:136
 msgid "Improvements:"
 msgstr "改善項目："
 
-#: data/feedback.metainfo.xml.in:65
+#: data/feedback.metainfo.xml.in:53
 msgid "Improved screen reader accessibility"
 msgstr "改善螢幕閱讀器輔助"
 
-#: data/feedback.metainfo.xml.in:66 data/feedback.metainfo.xml.in:79
-#: data/feedback.metainfo.xml.in:88 data/feedback.metainfo.xml.in:98
-#: data/feedback.metainfo.xml.in:111 data/feedback.metainfo.xml.in:127
-#: data/feedback.metainfo.xml.in:141 data/feedback.metainfo.xml.in:155
+#: data/feedback.metainfo.xml.in:54 data/feedback.metainfo.xml.in:67
+#: data/feedback.metainfo.xml.in:76 data/feedback.metainfo.xml.in:86
+#: data/feedback.metainfo.xml.in:99 data/feedback.metainfo.xml.in:115
+#: data/feedback.metainfo.xml.in:129 data/feedback.metainfo.xml.in:143
 msgid "Updated translations"
 msgstr "更新翻譯"
 
-#: data/feedback.metainfo.xml.in:78
+#: data/feedback.metainfo.xml.in:66
 msgid "Add Maps and Monitor"
 msgstr "新增《地圖》和《監控》"
 
-#: data/feedback.metainfo.xml.in:97
+#: data/feedback.metainfo.xml.in:85
 msgid "Fix missing help when a search has no results"
 msgstr "修正搜尋沒有結果時缺乏說明的問題"
 
-#: data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:98
 msgid "Don't include apps or addons in Desktop category"
 msgstr "不要在桌面分類中包含應用程式或附加元件"
 
-#: data/feedback.metainfo.xml.in:124
+#: data/feedback.metainfo.xml.in:112
 msgid "Launch instantly"
 msgstr "改善啟動速度"
 
-#: data/feedback.metainfo.xml.in:125
+#: data/feedback.metainfo.xml.in:113
 msgid "Improved keyboard navigation and add double-click launch"
 msgstr "改善鍵盤瀏覽，並加入雙擊啟動的功能"
 
-#: data/feedback.metainfo.xml.in:126
+#: data/feedback.metainfo.xml.in:114
 msgid "Improve responsiveness for small displays"
 msgstr "改善在小螢幕的環境下的顯示"
 
-#: data/feedback.metainfo.xml.in:138 data/feedback.metainfo.xml.in:153
+#: data/feedback.metainfo.xml.in:126 data/feedback.metainfo.xml.in:141
 msgid "Minor updates:"
 msgstr "小型更新："
 
-#: data/feedback.metainfo.xml.in:140
+#: data/feedback.metainfo.xml.in:128
 msgid "Make sure we fetch all addons for System Settings and the Panel"
 msgstr "確保我們取得系統設定值和面板的所有附加元件"
 
-#: data/feedback.metainfo.xml.in:150
+#: data/feedback.metainfo.xml.in:138
 msgid "Avoid focus stealing prevention when opening a web browser"
 msgstr "開啟網頁瀏覽器時避免防止焦點奪取，讓瀏覽器能取得焦點"
 
-#: data/feedback.metainfo.xml.in:151
+#: data/feedback.metainfo.xml.in:139
 msgid "Show more entries under Desktop Components"
 msgstr "在桌面部件下顯示更多項目"
 
-#: data/feedback.desktop.in:7
-msgid "Report a problem"
+#: data/feedback.desktop.in:6
+#, fuzzy
+msgid "Report a problem with Oculus Desktop"
 msgstr "回報問題"
 
-#: data/feedback.desktop.in:9
+#: data/feedback.desktop.in:8
 msgid "bug;issue;report;"
 msgstr "bug;issue;report;回報;報告;錯誤;問題;臭蟲;"
+
+#~ msgid ""
+#~ "Browse installed components by category and quickly find their online "
+#~ "issue trackers."
+#~ msgstr "依分類瀏覽已安裝的部件並快速找到它們的線上問題追蹤平台。"
+
+#~ msgid "Filter components by category"
+#~ msgstr "依分類過濾部件"
+
+#~ msgid "Select from a list with icons"
+#~ msgstr "從有圖示的列表中做選擇"
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."

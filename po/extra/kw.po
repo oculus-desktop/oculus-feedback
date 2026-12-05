@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-02-05 18:31+0000\n"
+"POT-Creation-Date: 2026-12-05 21:07+0000\n"
 "PO-Revision-Date: 2026-10-03 18:03+0000\n"
 "Last-Translator: Flynn <flynn@users.noreply.l10n.elementaryos.org>\n"
 "Language-Team: Cornish <https://l10n.elementaryos.org/projects/desktop/"
@@ -25,7 +25,7 @@ msgstr ""
 "== 21 || n % 100 == 41 || n % 100 == 61 || n % 100 == 81)) ? 4 : 5))));\n"
 "X-Generator: Weblate 2026.5\n"
 
-#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:6
+#: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:5
 msgid "Feedback"
 msgstr "Dasliv"
 
@@ -35,84 +35,97 @@ msgstr "Danvon derivasow kudyn"
 
 #: data/feedback.metainfo.xml.in:13
 msgid ""
-"Browse installed components by category and quickly find their online issue "
-"trackers."
-msgstr "Peuri rannow leys dre glass ha kavos snell aga rolyow-kudyn warlinen."
+"Browse installed components by category and report a problem with Oculus "
+"Desktop. Reports go to the Oculus Desktop issue tracker with the component "
+"and your OS version filled in."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:18
-msgid "Filter components by category"
-msgstr "Sidhla rannow dre glass"
+#: data/feedback.metainfo.xml.in:14
+msgid "Based on upstream work by elementary, Inc."
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:22
-msgid "Select from a list with icons"
-msgstr "Dewis dhyworth rol gans arwodhigow"
+#: data/feedback.metainfo.xml.in:44
+msgid "Oculus Desktop Project"
+msgstr ""
 
-#: data/feedback.metainfo.xml.in:55
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/feedback.metainfo.xml.in:63 data/feedback.metainfo.xml.in:76
-#: data/feedback.metainfo.xml.in:86 data/feedback.metainfo.xml.in:95
-#: data/feedback.metainfo.xml.in:108 data/feedback.metainfo.xml.in:122
-#: data/feedback.metainfo.xml.in:148
+#: data/feedback.metainfo.xml.in:51 data/feedback.metainfo.xml.in:64
+#: data/feedback.metainfo.xml.in:74 data/feedback.metainfo.xml.in:83
+#: data/feedback.metainfo.xml.in:96 data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:136
 msgid "Improvements:"
 msgstr "Gwellheansow:"
 
-#: data/feedback.metainfo.xml.in:65
+#: data/feedback.metainfo.xml.in:53
 msgid "Improved screen reader accessibility"
 msgstr "Gwellhys hedhadewder lennell skrin"
 
-#: data/feedback.metainfo.xml.in:66 data/feedback.metainfo.xml.in:79
-#: data/feedback.metainfo.xml.in:88 data/feedback.metainfo.xml.in:98
-#: data/feedback.metainfo.xml.in:111 data/feedback.metainfo.xml.in:127
-#: data/feedback.metainfo.xml.in:141 data/feedback.metainfo.xml.in:155
+#: data/feedback.metainfo.xml.in:54 data/feedback.metainfo.xml.in:67
+#: data/feedback.metainfo.xml.in:76 data/feedback.metainfo.xml.in:86
+#: data/feedback.metainfo.xml.in:99 data/feedback.metainfo.xml.in:115
+#: data/feedback.metainfo.xml.in:129 data/feedback.metainfo.xml.in:143
 msgid "Updated translations"
 msgstr "Treylyansow nowedhys"
 
-#: data/feedback.metainfo.xml.in:78
+#: data/feedback.metainfo.xml.in:66
 msgid "Add Maps and Monitor"
 msgstr "Keworra Mappys ha Gorwolyas"
 
-#: data/feedback.metainfo.xml.in:97
+#: data/feedback.metainfo.xml.in:85
 msgid "Fix missing help when a search has no results"
 msgstr "Ewnhe gweres fyllys pan usi hwithrans heb sewyansow"
 
-#: data/feedback.metainfo.xml.in:110
+#: data/feedback.metainfo.xml.in:98
 msgid "Don't include apps or addons in Desktop category"
 msgstr "Ny gomprehendya appys po ystynansow yn klass Desktop"
 
-#: data/feedback.metainfo.xml.in:124
+#: data/feedback.metainfo.xml.in:112
 msgid "Launch instantly"
 msgstr "Lonchya a-dhesempis"
 
-#: data/feedback.metainfo.xml.in:125
+#: data/feedback.metainfo.xml.in:113
 msgid "Improved keyboard navigation and add double-click launch"
 msgstr "Gwellhys navigacyon bysowek ha keworra lonchyans klyck-dewblek"
 
-#: data/feedback.metainfo.xml.in:126
+#: data/feedback.metainfo.xml.in:114
 msgid "Improve responsiveness for small displays"
 msgstr "Gwellhe gorthebuster rag skrinyow byghan"
 
-#: data/feedback.metainfo.xml.in:138 data/feedback.metainfo.xml.in:153
+#: data/feedback.metainfo.xml.in:126 data/feedback.metainfo.xml.in:141
 msgid "Minor updates:"
 msgstr "Nowedhyansow le:"
 
-#: data/feedback.metainfo.xml.in:140
+#: data/feedback.metainfo.xml.in:128
 msgid "Make sure we fetch all addons for System Settings and the Panel"
 msgstr "Surhewgh y kyrghyn oll ystynansow rag Settyansow Kevreyth hag an Panel"
 
-#: data/feedback.metainfo.xml.in:150
+#: data/feedback.metainfo.xml.in:138
 msgid "Avoid focus stealing prevention when opening a web browser"
 msgstr "Avodya lestans fogladrans hag owth ygeri peurell wi"
 
-#: data/feedback.metainfo.xml.in:151
+#: data/feedback.metainfo.xml.in:139
 msgid "Show more entries under Desktop Components"
 msgstr "Diskwedhes moy enworransow a-woles dhe Rannow Desktop"
 
-#: data/feedback.desktop.in:7
-msgid "Report a problem"
+#: data/feedback.desktop.in:6
+#, fuzzy
+msgid "Report a problem with Oculus Desktop"
 msgstr "Derivas kudyn"
 
-#: data/feedback.desktop.in:9
+#: data/feedback.desktop.in:8
 msgid "bug;issue;report;"
 msgstr "bug;issue;report;kudyn;derivas;problem;ewnhe;"
+
+#~ msgid ""
+#~ "Browse installed components by category and quickly find their online "
+#~ "issue trackers."
+#~ msgstr ""
+#~ "Peuri rannow leys dre glass ha kavos snell aga rolyow-kudyn warlinen."
+
+#~ msgid "Filter components by category"
+#~ msgstr "Sidhla rannow dre glass"
+
+#~ msgid "Select from a list with icons"
+#~ msgstr "Dewis dhyworth rol gans arwodhigow"
+
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."
