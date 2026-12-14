@@ -8,7 +8,7 @@ msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-09 20:07-0500\n"
-"PO-Revision-Date: 2026-02-09 22:56+0000\n"
+"PO-Revision-Date: 2026-12-13 14:04+0000\n"
 "Last-Translator: Italo Felipe Capasso Ballesteros <italo@gp-mail.com>\n"
 "Language-Team: Spanish <https://l10n.elementaryos.org/projects/desktop/"
 "feedback-extra/es/>\n"
@@ -17,7 +17,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.11.4\n"
+"X-Generator: Weblate 2026.5\n"
 
 #: data/feedback.metainfo.xml.in:10 data/feedback.desktop.in:5
 msgid "Feedback"
@@ -55,7 +55,7 @@ msgstr "Mejoras:"
 
 #: data/feedback.metainfo.xml.in:59
 msgid "Show Fonts and Document Viewer"
-msgstr ""
+msgstr "Ahora se muestra «Fuentes» y «Visor de Documentos»"
 
 #: data/feedback.metainfo.xml.in:60 data/feedback.metainfo.xml.in:70
 #: data/feedback.metainfo.xml.in:83 data/feedback.metainfo.xml.in:92
@@ -115,9 +115,8 @@ msgid "Show more entries under Desktop Components"
 msgstr "Se muestran más entradas en Componentes de Escritorio"
 
 #: data/feedback.desktop.in:6
-#, fuzzy
 msgid "Report a problem with Oculus Desktop"
-msgstr "Reportar un problema"
+msgstr ""
 
 #: data/feedback.desktop.in:8
 msgid "bug;issue;report;"
@@ -138,6 +137,9 @@ msgstr "problema;informe;error;defecto;incidencia;bug;comentario;"
 
 #~ msgid "elementary, Inc."
 #~ msgstr "elementary, Inc."
+
+#~ msgid "Report a problem"
+#~ msgstr "Reportar un problema"
 
 #~ msgid "Add several missing components"
 #~ msgstr "Agregar varios componentes que faltan"
