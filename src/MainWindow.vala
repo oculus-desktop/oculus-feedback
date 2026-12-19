@@ -387,6 +387,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     // pre-rename IDs. Ids that are not installed simply match nothing.
     static string[] app_entries = {
          "com.oculusdesktop.software",
+         "com.oculusdesktop.archives",
          "com.oculusdesktop.calculator",
          "com.oculusdesktop.calendar",
          "com.oculusdesktop.camera",
@@ -424,7 +425,6 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
          "io.elementary.terminal",
          "io.elementary.videos",
          "org.gnome.Epiphany",
-         "org.gnome.FileRoller",
          "org.gnome.font-viewer",
          "org.gnome.Papers"
     };
