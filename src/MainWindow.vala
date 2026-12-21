@@ -395,6 +395,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
          "com.oculusdesktop.code",
          "com.oculusdesktop.feedback",
          "com.oculusdesktop.files",
+         "com.oculusdesktop.fonts",
          "com.oculusdesktop.mail",
          "com.oculusdesktop.maps",
          "com.oculusdesktop.monitor",
@@ -425,7 +426,6 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
          "io.elementary.terminal",
          "io.elementary.videos",
          "org.gnome.Epiphany",
-         "org.gnome.font-viewer",
          "org.gnome.Papers"
     };
 
