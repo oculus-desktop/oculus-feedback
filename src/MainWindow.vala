@@ -425,7 +425,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
          "io.elementary.tasks",
          "io.elementary.terminal",
          "io.elementary.videos",
-         "org.gnome.Epiphany",
+         "com.oculusdesktop.web",
          "org.gnome.Papers"
     };
 
