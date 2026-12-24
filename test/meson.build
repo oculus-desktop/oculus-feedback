@@ -1,9 +1,23 @@
-report_url_test = executable(
-    'ReportUrlTest',
-    'ReportUrlTest.vala',
-    meson.project_source_root() / 'src' / 'ReportUrl.vala',
+report_test = executable(
+    'ReportTest',
+    'ReportTest.vala',
+    meson.project_source_root() / 'src' / 'CommandCheck.vala',
+    meson.project_source_root() / 'src' / 'Reply.vala',
+    meson.project_source_root() / 'src' / 'Report.vala',
+    meson.project_source_root() / 'src' / 'Routing.vala',
+    meson.project_source_root() / 'src' / 'Scrubber.vala',
+    dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('json-glib-1.0')],
+    install: false
+)
+
+test('Routing, template, scrubber and command check', report_test)
+
+app_list_test = executable(
+    'AppListTest',
+    'AppListTest.vala',
+    meson.project_source_root() / 'src' / 'AppList.vala',
     dependencies: [dependency('glib-2.0'), dependency('gobject-2.0')],
     install: false
 )
 
-test('Report URL routing', report_url_test)
+test('Which apps are listed', app_list_test)
