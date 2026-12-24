@@ -10,7 +10,8 @@
 public class Feedback.ModelInvestigator : Investigator {
     // Room is short: a local model may have 16k tokens for everything
     private const int OUTPUT_MAX = 4000;
-    private const int QUESTIONS_MAX = 5;
+    // A small model asks what it was already told, so the person is not asked more than this
+    private const int QUESTIONS_MAX = 3;
 
     public Marble.ModelsClient client { get; construct; }
     public Marble.ChatModel model { get; construct; }
@@ -18,6 +19,7 @@ public class Feedback.ModelInvestigator : Investigator {
 
     private Brief brief;
     private Cancellable cancel;
+    private int questions;
 
     public ModelInvestigator (Marble.ModelsClient client, Marble.ChatModel model, Scrubber scrubber, string label) {
         Object (client: client, model: model, scrubber: scrubber, label: label);
@@ -34,8 +36,8 @@ public class Feedback.ModelInvestigator : Investigator {
                 }
             }
 
-            var answer = yield owner.ask_person (args.get_string_member_with_default ("question", ""), options, owner.cancel);
-            return new Marble.ToolResult (owner.scrubber.scrub (answer));
+            var question = args.get_string_member_with_default ("question", "");
+            return new Marble.ToolResult (yield owner.ask_limited (question, options));
         }
 
         public override string describe (Json.Object args) {
@@ -67,6 +69,15 @@ public class Feedback.ModelInvestigator : Investigator {
         public override string describe (Json.Object args) {
             return title (args);
         }
+    }
+
+    private async string ask_limited (string text, string[] options) throws Error {
+        if (questions >= QUESTIONS_MAX) {
+            return "You have asked enough. Ask nothing more and write the report from what you have.";
+        }
+
+        questions++;
+        return scrubber.scrub (yield ask_person (text, options, cancel));
     }
 
     private async string read (string kind, Json.Object args) {
@@ -135,14 +146,17 @@ public class Feedback.ModelInvestigator : Investigator {
             (args) => _("Looking at the app")));
         registry.add (new Read (this, "journal", "read_journal", "The end of the system log.",
             """{"type":"object","properties":{"contains":{"type":"string","description":"Only lines holding this text"},"unit":{"type":"string","description":"A user service"},"warnings_only":{"type":"boolean"},"previous_boot":{"type":"boolean"}}}""",
-            (args) => _("Reading the log %s").printf (args.get_string_member_with_default ("contains", ""))));
+            (args) => {
+                var word = args.get_string_member_with_default ("contains", "");
+                return word == "" ? _("Reading the log") : _("Reading the log for %s").printf (word);
+            }));
         registry.add (new Read (this, "crashes", "list_crashes", "Programs that crashed in the last week, with their pid.",
             """{"type":"object","properties":{}}""", (args) => _("Looking for crashes")));
         registry.add (new Read (this, "backtrace", "crash_backtrace", "The stack trace of one crash.",
             """{"type":"object","properties":{"pid":{"type":"string"}},"required":["pid"]}""",
             (args) => _("Reading a crash")));
         var ask = (Ask) Object.new (typeof (Ask), name: "ask_user",
-            description: "Ask the person reporting the fault one question and wait for the answer.",
+            description: "Ask the person reporting the fault one question and wait for the answer. Ask only what you cannot find out yourself and they have not already said; three questions at most.",
             schema: """{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}}},"required":["question"]}""",
             tier: Marble.ToolTier.READ, permissions: new string[] { "answers.read" });
         ask.owner = this;
@@ -153,6 +167,7 @@ public class Feedback.ModelInvestigator : Investigator {
     public override async Reply investigate (Brief brief, Cancellable cancel) throws Error {
         this.brief = brief;
         this.cancel = cancel;
+        questions = 0;
 
         progress (_("Collecting logs"));
         var lines = yield Diagnostics.logs (brief.component_id, OUTPUT_MAX);
@@ -192,10 +207,10 @@ public class Feedback.ModelInvestigator : Investigator {
                 return reply;
             }
 
-            if (reply != null && turn < QUESTIONS_MAX) {
-                var said = yield ask_person (reply.question, reply.options, cancel);
-                history += "\n\nYou asked: %s\nThey answered: %s".printf (reply.question, scrubber.scrub (said));
-            } else if (turn >= QUESTIONS_MAX) {
+            if (reply != null && questions < QUESTIONS_MAX) {
+                var said = yield ask_limited (reply.question, reply.options);
+                history += "\n\nYou asked: %s\nThey answered: %s".printf (reply.question, said);
+            } else if (reply != null || turn >= QUESTIONS_MAX) {
                 history += "\n\nAsk nothing more. Reply with the report now.";
             } else {
                 history += "\n\nYou did not end with the JSON object. What you said: %s\nReply with the JSON object now.".printf (
