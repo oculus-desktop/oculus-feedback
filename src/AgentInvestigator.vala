@@ -127,6 +127,9 @@ public class Feedback.AgentInvestigator : Investigator {
         argv += "--sandbox";
         argv += "read-only";
         argv += "--skip-git-repo-check";
+        // None of the person's own setup: no MCP servers, and no rules that let commands out of the sandbox
+        argv += "--ignore-user-config";
+        argv += "--ignore-rules";
         argv += "--output-schema";
         argv += schema_file;
         if (session != "") {
