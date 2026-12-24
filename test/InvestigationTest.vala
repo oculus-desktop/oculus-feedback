@@ -55,6 +55,8 @@ void test_codex_events () {
     assert_cmpstr (AgentEvents.codex ("""{"type":"thread.started","thread_id":"t9"}""").session_id, CompareOperator.EQ, "t9");
     var command = AgentEvents.codex ("""{"type":"item.started","item":{"type":"command_execution","command":"coredumpctl list"}}""");
     assert_cmpstr (command.progress, CompareOperator.EQ, "coredumpctl list");
+    var wrapped = AgentEvents.codex ("""{"type":"item.started","item":{"type":"command_execution","command":"/usr/bin/bash -lc 'coredumpctl info 7'"}}""");
+    assert_cmpstr (wrapped.progress, CompareOperator.EQ, "coredumpctl info 7");
     var answer = AgentEvents.codex ("""{"type":"item.completed","item":{"type":"agent_message","text":"{\"type\":\"report\",\"what_happened\":\"x\"}"}}""");
     assert_false (Reply.parse (answer.answer).is_question);
     var failed = AgentEvents.codex ("""{"type":"turn.failed","error":{"message":"quota"}}""");

@@ -22,6 +22,11 @@ public class Feedback.AgentInvestigator : Investigator {
     }
 
     private const int QUESTIONS_MAX = 8;
+    // Keys, passwords and sign-ins that no investigation needs
+    private const string[] SECRETS = {
+        "~/.ssh", "~/.gnupg", "~/.aws", "~/.config/gh", "~/.local/share/keyrings",
+        "~/.claude/.credentials.json", "~/.codex/auth.json"
+    };
 
     public Kind kind { get; construct; }
     public string program { get; construct; }
@@ -93,11 +98,9 @@ public class Feedback.AgentInvestigator : Investigator {
         builder.set_member_name ("command").add_string_value (Shell.quote (feedback_program) + " --check-command");
         builder.end_object ().end_array ().end_object ().end_array ().end_object ();
         builder.set_member_name ("permissions").begin_object ().set_member_name ("deny").begin_array ();
-        foreach (unowned var path in new string[] {
-            "~/.ssh/**", "~/.gnupg/**", "~/.aws/**", "~/.config/gh/**", "~/.local/share/keyrings/**",
-            "~/.claude/.credentials.json", "~/.codex/auth.json"
-        }) {
+        foreach (unowned var path in SECRETS) {
             builder.add_string_value ("Read(%s)".printf (path));
+            builder.add_string_value ("Read(%s/**)".printf (path));
         }
         builder.end_array ().end_object ().end_object ();
         return Json.to_string (builder.get_root (), false);
@@ -124,8 +127,24 @@ public class Feedback.AgentInvestigator : Investigator {
         var argv = new string[] { program, "exec" };
         // Options before "resume": the session keeps them
         argv += "--json";
-        argv += "--sandbox";
-        argv += "read-only";
+        // A permission profile rather than "--sandbox read-only", which lets every file be read. Passing --sandbox
+        // as well would drop the profile.
+        var filesystem = new StringBuilder ("permissions.oculus.filesystem={\":root\"=\"read\"");
+        foreach (unowned var path in SECRETS) {
+            // Its sandbox cannot hide a path that goes through a link, as /home does here, or one that is not there
+            var real = Posix.realpath (Environment.get_home_dir () + path.substring (1));
+            if (real != null) {
+                filesystem.append_printf (",\"%s\"=\"deny\"", real.replace ("\\", "\\\\").replace ("\"", "\\\""));
+            }
+        }
+        filesystem.append_c ('}');
+        foreach (unowned var setting in new string[] {
+            "default_permissions=oculus", filesystem.str, "permissions.oculus.network={enabled=false}",
+            "approval_policy=\"never\""
+        }) {
+            argv += "-c";
+            argv += setting;
+        }
         argv += "--skip-git-repo-check";
         // None of the person's own setup: no MCP servers, and no rules that let commands out of the sandbox
         argv += "--ignore-user-config";

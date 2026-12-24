@@ -74,7 +74,7 @@ namespace Feedback.AgentEvents {
                 }
                 var item = object.get_object_member ("item");
                 if (text (item, "type") == "command_execution") {
-                    event.progress = text (item, "command");
+                    event.progress = shell_command (text (item, "command"));
                 } else if (text (item, "type") == "agent_message") {
                     event.answer = text (item, "text");
                 } else if (text (item, "type") == "reasoning") {
@@ -93,6 +93,20 @@ namespace Feedback.AgentEvents {
         }
 
         return event;
+    }
+
+    // Codex reports each command inside the shell it ran it with
+    private string shell_command (string command) {
+        var start = command.index_of (" -lc ");
+        if (start < 0) {
+            return command;
+        }
+
+        try {
+            return Shell.unquote (command.substring (start + 5));
+        } catch (ShellError e) {
+            return command;
+        }
     }
 
     private string describe_tool (Json.Object part) {
