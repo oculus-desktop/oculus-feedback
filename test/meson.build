@@ -28,6 +28,7 @@ investigation_test = executable(
     meson.project_source_root() / 'src' / 'AgentEvents.vala',
     meson.project_source_root() / 'src' / 'CrashRecord.vala',
     meson.project_source_root() / 'src' / 'Diagnostics.vala',
+    meson.project_source_root() / 'src' / 'Investigator.vala',
     meson.project_source_root() / 'src' / 'Run.vala',
     meson.project_source_root() / 'src' / 'ModelChoice.vala',
     meson.project_source_root() / 'src' / 'Reply.vala',

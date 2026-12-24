@@ -30,6 +30,7 @@ namespace Feedback.CrashRecord {
     private const int MESSAGES_MAX = 8;
     private const int OTHER_THREADS_MAX = 12;
     private const int OTHER_FRAMES_MAX = 6;
+    private const int64 CORE_MAX = 500 * 1024 * 1024;
     // A browser's core can be many gigabytes; its message is not worth reading all of them
     private const int64 SCAN_MAX = 1024 * 1024 * 1024;
 
@@ -50,12 +51,28 @@ namespace Feedback.CrashRecord {
         var messages = yield fatal_messages (pid);
 
         var last = yield Run.command ({ "journalctl", "--no-pager", "-o", "cat", "-n", "20", "_PID=" + pid });
-        var symbolized = yield with_symbols (pid, exe);
+        var symbolized = yield with_symbols (pid, entry);
+
+        var owner = "";
+        if (exe.has_prefix ("/usr/")) {
+            var rpm = yield Run.command ({ "rpm", "-qf", "--qf", "%{NAME}-%{VERSION}-%{RELEASE}\n", exe });
+            owner = rpm.ok ? rpm.output.strip () : "";
+        }
 
         var list = yield Run.command ({ "coredumpctl", "list", "--no-pager", "--no-legend", "--since=-7days", exe });
         var times = list.ok ? list.output.strip ().split ("\n").length : 0;
 
-        return cut (format (entry, messages, without_audit (last.output), symbolized, times), max);
+        var flatpak_id = "";
+        foreach (unowned var line in field (entry, "COREDUMP_ENVIRON").split ("\n")) {
+            if (line.has_prefix ("FLATPAK_ID=")) {
+                flatpak_id = line.substring (11);
+            }
+        }
+        var origin = "Installed from: %s\n".printf (installed_from (exe, flatpak_id, owner));
+        if (changed_since (exe, field (entry, "COREDUMP_TIMESTAMP"))) {
+            origin += "The program's file has been replaced since this crash.\n";
+        }
+        return cut (origin + format (entry, messages, without_audit (last.output), symbolized, times), max);
     }
 
     public Json.Object? parse (string json) {
@@ -338,27 +355,92 @@ namespace Feedback.CrashRecord {
         return result;
     }
 
-    // With gdb installed, the debug symbol servers named in DEBUGINFOD_URLS give functions, files and line numbers
-    private async string with_symbols (string pid, string exe) {
+    private bool changed_since (string exe, string crashed_at) {
+        try {
+            var info = File.new_for_path (exe).query_info (FileAttribute.TIME_MODIFIED, FileQueryInfoFlags.NONE);
+            var written = info.get_modification_date_time ();
+            // Files of the OS image carry no time
+            return crashed_at != "" && written != null && written.to_unix () > int64.parse (crashed_at) / 1000000;
+        } catch (Error e) {
+            return false;
+        }
+    }
+
+    // eu-stack asks the debug symbol servers named in DEBUGINFOD_URLS for function names, files and line numbers
+    private async string with_symbols (string pid, Json.Object entry) {
+        var exe = field (entry, "COREDUMP_EXE");
         // A sandboxed app's files are not at these paths on the host
-        if (exe.has_prefix ("/app/") || Environment.find_program_in_path ("gdb") == null) {
+        if (exe.has_prefix ("/app/") || Environment.find_program_in_path ("eu-stack") == null) {
             return "";
         }
 
-        var result = yield Run.command ({
-            "timeout", "180", "coredumpctl", "debug", "--no-pager", pid,
-            // Argument values are left out: they can be the person's own text
-            "--debugger-arguments=-batch -ex \"set debuginfod enabled on\" -ex \"set print frame-arguments none\" -ex bt"
-        });
+        // A very large core takes too long to unpack for the answer to be worth it
+        var stored = File.new_for_path (field (entry, "COREDUMP_FILENAME"));
+        try {
+            if (stored.query_info (FileAttribute.STANDARD_SIZE, FileQueryInfoFlags.NONE).get_size () > CORE_MAX) {
+                return "";
+            }
+        } catch (Error e) {
+            return "";
+        }
 
+        // The core holds the program's memory: it is unpacked where only this person can read, and removed at once
+        var cache = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback");
+        DirUtils.create_with_parents (cache, 0700);
+        var folder = DirUtils.mkdtemp (Path.build_filename (cache, "core-XXXXXX"));
+        if (folder == null) {
+            return "";
+        }
+
+        var core = Path.build_filename (folder, "core");
+        var frames = "";
+        var dumped = yield Run.command ({ "coredumpctl", "dump", "--no-pager", "-o", core, pid });
+        if (dumped.ok) {
+            // Not told where the program is: its file may have been rebuilt or updated since, and would give wrong names.
+            // eu-stack finds each file by the build id in the core.
+            var result = yield Run.command ({ "timeout", "180", "eu-stack", "-s", "--core=" + core });
+            frames = first_thread (result.output);
+            // Without a single source line it says no more than the stack already recorded
+            if (!frames.contains ("\n    ")) {
+                frames = "";
+            }
+        }
+
+        FileUtils.unlink (core);
+        DirUtils.remove (folder);
+        return frames;
+    }
+
+    /** The frames of the first thread eu-stack prints, which is the one that crashed */
+    public string first_thread (string output) {
         var frames = new StringBuilder ();
-        foreach (unowned var line in result.output.split ("\n")) {
-            if (line.has_prefix ("#")) {
+        var threads = 0;
+        foreach (unowned var line in output.split ("\n")) {
+            if (line.has_prefix ("TID ")) {
+                threads++;
+            } else if (threads == 1 && (line.has_prefix ("#") || line.has_prefix ("    "))) {
                 frames.append (Diagnostics.clip_line (line)).append_c ('\n');
             }
         }
 
         return frames.str;
+    }
+
+    /** How the program that crashed came to be on this computer; `owner` is the package that owns its file, if any */
+    public string installed_from (string exe, string flatpak_id, string owner) {
+        if (exe.has_prefix ("/app/") || flatpak_id != "") {
+            return flatpak_id != "" ? "the Flatpak " + flatpak_id : "a Flatpak";
+        }
+
+        if (owner != "") {
+            return "the OS package " + owner;
+        }
+
+        if (exe.has_prefix ("/usr/")) {
+            return "a system folder, though no package owns the file";
+        }
+
+        return "no package or Flatpak: it is a program run from a folder, such as a local build";
     }
 
     // The kernel's note that the program died says nothing more than the record does

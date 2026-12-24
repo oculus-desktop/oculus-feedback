@@ -45,9 +45,19 @@ public class Feedback.Brief : Object {
     public string component_name { get; set; default = ""; }
     public string what_happened { get; set; default = ""; }
     public string expected { get; set; default = ""; }
+    // What Feedback knows without asking a model: how the component is installed, and the template's area for it
+    public string installed_as { get; set; default = ""; }
+    public string area { get; set; default = ""; }
 
     public string description () {
-        var text = "Component: %s (%s)\nThe person reports: %s".printf (component_name, component_id, what_happened);
+        var text = "Component: %s (%s)".printf (component_name, component_id);
+        if (installed_as != "") {
+            text += "\nInstalled as: " + installed_as;
+        }
+        if (area != "" && area != "Other") {
+            text += "\nArea: %s (keep this unless the cause is clearly somewhere else)".printf (area);
+        }
+        text += "\nThe person reports: " + what_happened;
         if (expected.strip () != "") {
             text += "\nThey expected: " + expected;
         }

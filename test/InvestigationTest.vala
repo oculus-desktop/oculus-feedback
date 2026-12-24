@@ -113,7 +113,21 @@ private void test_crash_record () {
     assert (text.contains ("crashed:\n#0  n/a") && text.contains ("libc.so.6: glibc 2.42"));
 }
 
+private void test_what_is_known () {
+    var local = Feedback.CrashRecord.installed_from ("/home/sam/build/app", "", "");
+    assert (local.contains ("local build"));
+    assert (Feedback.CrashRecord.installed_from ("/app/bin/web", "com.oculusdesktop.web", "") == "the Flatpak com.oculusdesktop.web");
+    assert (Feedback.CrashRecord.installed_from ("/usr/bin/mutter", "", "mutter-50-1") == "the OS package mutter-50-1");
+
+    var brief = new Feedback.Brief () { component_name = "Drift", installed_as = "a Flatpak 1.0", area = "Pantheon desktop" };
+    assert (brief.description ().contains ("Installed as: a Flatpak 1.0\nArea: Pantheon desktop"));
+
+    assert (Feedback.CrashRecord.first_thread ("PID 7 - core\nTID 7:\n#0  0x1 abort\n    /s/a.c:3\nTID 8:\n#0  0x2 poll\n")
+        == "#0  0x1 abort\n    /s/a.c:3\n");
+}
+
 public int main (string[] args) {
+    Test.add_func ("/crash/known", test_what_is_known);
     Test.add_func ("/crash/record", test_crash_record);
     Test.init (ref args);
     Test.add_func ("/logs/lines", test_log_lines);

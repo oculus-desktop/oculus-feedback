@@ -560,7 +560,10 @@ public class Feedback.ReportFlow : Gtk.Box {
         var investigator = engine.create (scrubber);
         var progress = investigator.progress.connect (add_step);
         var asked = investigator.asked.connect (show_question);
+        var version = yield SystemInfo.version_of (component);
         var brief = new Brief () {
+            installed_as = "%s %s".printf (component.flatpak ? "a Flatpak" : "part of the OS image", version).strip (),
+            area = Report.area_for (component.id),
             component_id = component.id,
             component_name = component.name,
             what_happened = text_of (happened_view),
@@ -580,7 +583,8 @@ public class Feedback.ReportFlow : Gtk.Box {
             report.evidence = reply.evidence;
             report.logs = reply.logs;
             report.investigator = investigator.label;
-            if (reply.area in Report.AREAS) {
+            // "Other" says less than what the component already tells
+            if (reply.area in Report.AREAS && reply.area != "Other") {
                 report.area = reply.area;
             }
             review (report);
