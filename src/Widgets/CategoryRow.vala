@@ -19,9 +19,9 @@
 */
 
 public class Feedback.CategoryRow : Gtk.ListBoxRow {
-    public Feedback.MainWindow.Category category { get; construct; }
+    public Feedback.Category category { get; construct; }
 
-    public CategoryRow (Feedback.MainWindow.Category category) {
+    public CategoryRow (Feedback.Category category) {
         Object (category: category);
     }
 

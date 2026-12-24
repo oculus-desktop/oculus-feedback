@@ -21,3 +21,15 @@ app_list_test = executable(
 )
 
 test('Which apps are listed', app_list_test)
+
+investigation_test = executable(
+    'InvestigationTest',
+    'InvestigationTest.vala',
+    meson.project_source_root() / 'src' / 'AgentEvents.vala',
+    meson.project_source_root() / 'src' / 'ModelChoice.vala',
+    meson.project_source_root() / 'src' / 'Reply.vala',
+    dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('json-glib-1.0')],
+    install: false
+)
+
+test('Model choice and agent events', investigation_test)

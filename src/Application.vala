@@ -72,7 +72,35 @@ public class Feedback.Application : Gtk.Application {
     }
 
     public static int main (string[] args) {
+        // The hook a coding agent runs before each shell command (see AgentInvestigator)
+        if (args.length > 1 && args[1] == "--check-command") {
+            return check_command ();
+        }
+
         var app = new Application ();
         return app.run (args);
+    }
+
+    // Exit status 2 stops the command; anything unexpected is refused too
+    private static int check_command () {
+        var input = new StringBuilder ();
+        var buffer = new char[4096];
+        while (stdin.gets (buffer) != null) {
+            input.append ((string) buffer);
+        }
+
+        try {
+            var parser = new Json.Parser ();
+            parser.load_from_data (input.str);
+            var command = parser.get_root ().get_object ().get_object_member ("tool_input").get_string_member ("command");
+            if (CommandCheck.allowed (command)) {
+                return 0;
+            }
+        } catch (Error e) {
+            stderr.printf ("%s\n", e.message);
+        }
+
+        stderr.printf ("Only single read-only journalctl, coredumpctl info|list, rpm -q, flatpak info|list and rpm-ostree status commands are allowed.\n");
+        return 2;
     }
 }

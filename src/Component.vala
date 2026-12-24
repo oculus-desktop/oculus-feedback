@@ -11,6 +11,8 @@ public class Feedback.Component : Object {
     public Category category { get; set; }
     public bool flatpak { get; set; }
     public string? bugtracker { get; set; }
+    // Of an app of the image, to find its package
+    public string? desktop_file { get; set; }
 }
 
 public enum Feedback.Category {

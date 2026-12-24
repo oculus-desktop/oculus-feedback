@@ -46,6 +46,7 @@ namespace Feedback.InstalledApps {
                 name = info.get_display_name (),
                 icon = info.get_icon (),
                 category = APPS,
+                desktop_file = desktop.filename,
                 flatpak = origin == FLATPAK,
                 bugtracker = origin == FLATPAK
                     ? exported_bugtracker (desktop.filename, app_id)

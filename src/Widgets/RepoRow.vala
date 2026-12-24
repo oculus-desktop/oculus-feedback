@@ -20,22 +20,14 @@
 
 public class Feedback.RepoRow : Gtk.ListBoxRow {
     public bool selected { get; set; }
-    public Feedback.MainWindow.Category category { get; construct; }
-    public GLib.Icon? icon { get; construct; }
-    public string title { get; construct; }
-    public string url { get; construct; }
+    public Feedback.Component component { get; construct; }
 
-    public RepoRow (string title, GLib.Icon? icon, Feedback.MainWindow.Category category, string url) {
-        Object (
-            category: category,
-            icon: icon,
-            title: title,
-            url: url
-        );
+    public RepoRow (Feedback.Component component) {
+        Object (component: component);
     }
 
     construct {
-        var label = new Gtk.Label (title) {
+        var label = new Gtk.Label (component.name) {
             hexpand = true,
             wrap = true,
             xalign = 0
@@ -47,11 +39,10 @@ public class Feedback.RepoRow : Gtk.ListBoxRow {
 
         var box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 6);
 
-        if (icon != null) {
-            var icon = new Gtk.Image.from_gicon (icon) {
+        if (component.icon != null) {
+            box.append (new Gtk.Image.from_gicon (component.icon) {
                 icon_size = Gtk.IconSize.LARGE
-            };
-            box.append (icon);
+            });
         }
         box.append (label);
         box.append (selection_icon);

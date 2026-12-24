@@ -7,6 +7,10 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     private Gtk.ListBox listbox;
     private Gtk.SearchEntry search_entry;
     private Category? category_filter;
+    private Gtk.Stack window_stack;
+    private Gtk.Widget components_box;
+    // For the rows of Apps: a component listed there is not listed again under Desktop Components
+    private GenericSet<string> listed_apps = new GenericSet<string> (str_hash, str_equal);
 
     public MainWindow (Gtk.Application application) {
         Object (
@@ -33,7 +37,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             placeholder_text = _("Search")
         };
 
-        var apps_category = new CategoryRow (Category.DEFAULT_APPS);
+        var apps_category = new CategoryRow (Category.APPS);
         var panel_category = new CategoryRow (Category.PANEL);
         var settings_category = new CategoryRow (Category.SETTINGS);
         var system_category = new CategoryRow (Category.SYSTEM);
@@ -103,25 +107,23 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             try {
                 var loaded = appstream_pool.load_async.end (res);
 
-                foreach (var app in app_entries) {
-                    var component_table = new HashTable<string, AppStream.Component> (str_hash, str_equal);
+                foreach (var app in InstalledApps.load (appstream_pool).data) {
+                    // Without a tracker there is nowhere to send a report
+                    if (app.bugtracker == null) {
+                        warning ("No bugtracker URL for '%s'", app.id);
+                        continue;
+                    }
 
-                    appstream_pool.get_components_by_id (app).as_array ().foreach ((component) => {
-                        if (component_table[component.id] != null) {
-                            return;
-                        }
-
-                        component_table[component.id] = component;
-                        append_row_from_component (component, DEFAULT_APPS);
-                    });
+                    listed_apps.add (app.id);
+                    append_row (app);
                 }
 
                 get_compulsory_for_desktop.begin (appstream_pool, (obj, res) => {
                     var components = get_compulsory_for_desktop.end (res);
                     components.foreach ((component) => {
                         // FIXME: This should use kind != DESKTOP_APP but some metainfo is currently inaccurate
-                        if (component.kind != ADDON && !(component.id in app_entries)) {
-                            append_row_from_component (component, SYSTEM);
+                        if (component.kind != ADDON && !listed_apps.contains (component.id)) {
+                            append_row_from_component (component, Category.SYSTEM);
                         }
                     });
 
@@ -130,13 +132,13 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
 
                 foreach (unowned string host in SETTINGS_HOSTS) {
                     appstream_pool.get_components_by_extends (host).as_array ().foreach ((component) => {
-                        append_row_from_component (component, SETTINGS);
+                        append_row_from_component (component, Category.SETTINGS);
                     });
                 }
 
                 foreach (unowned string host in PANEL_HOSTS) {
                     appstream_pool.get_components_by_extends (host).as_array ().foreach ((component) => {
-                        append_row_from_component (component, PANEL);
+                        append_row_from_component (component, Category.PANEL);
                     });
                 }
             } catch (Error e) {
@@ -197,8 +199,14 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         dialog_vbox.append (grid);
         dialog_vbox.append (button_box);
 
+        components_box = dialog_vbox;
+        window_stack = new Gtk.Stack () {
+            transition_type = CROSSFADE
+        };
+        window_stack.add_child (components_box);
+
         var window_handle = new Gtk.WindowHandle () {
-            child = dialog_vbox
+            child = window_stack
         };
 
         titlebar = new Gtk.Label ("") {
@@ -242,11 +250,11 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         });
 
         listbox.row_activated.connect ((row) => {
-            launch_from_row ((RepoRow) row);
+            report_on (((RepoRow) row).component);
         });
 
         report_button.clicked.connect (() => {
-            launch_from_row ((RepoRow) listbox.get_selected_row ());
+            report_on (((RepoRow) listbox.get_selected_row ()).component);
         });
 
         search_entry.search_changed.connect (() => {
@@ -272,7 +280,11 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         });
     }
 
-    private void append_row_from_component (AppStream.Component component, Feedback.MainWindow.Category category) {
+    private void append_row (Component component) {
+        listbox.append (new RepoRow (component));
+    }
+
+    private void append_row_from_component (AppStream.Component component, Category category) {
         var url = component.get_url (AppStream.UrlKind.BUGTRACKER);
         if (url == null) {
             // Ignore components without a bugtracker URL because rows that just show
@@ -281,33 +293,42 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             return;
         }
 
-        var repo_row = new RepoRow (
-            component.name,
-            icon_from_appstream_component (component),
-            category,
-            Feedback.ReportUrl.build (
-                component.id,
-                component.name,
-                url,
-                Environment.get_os_info (OsInfoKey.PRETTY_NAME) ?? "",
-                Environment.get_variable ("XDG_SESSION_TYPE") ?? ""
-            )
-        );
-
-        listbox.append (repo_row);
+        append_row (new Component () {
+            id = component.id,
+            name = component.name,
+            icon = icon_from_appstream_component (component),
+            category = category,
+            bugtracker = url
+        });
     }
 
-    private void launch_from_row (RepoRow row) {
-        var uri_launcher = new Gtk.UriLauncher (row.url);
-        uri_launcher.launch.begin (null, null, (obj, res) => {
-            try {
-                uri_launcher.launch.end (res);
-            } catch (Error err) {
-                warning ("Failed to launch \"%s\": %s", row.url, err.message);
-            }
+    private void report_on (Component component) {
+        // Somebody else's app with AI off: its own tracker, in the browser, as ever
+        if (!Routing.goes_to_central (component.bugtracker, false) && !Marble.AiGate.get_default ().available) {
+            var uri_launcher = new Gtk.UriLauncher (component.bugtracker);
+            uri_launcher.launch.begin (this, null, (obj, res) => {
+                try {
+                    uri_launcher.launch.end (res);
+                } catch (Error err) {
+                    warning ("Failed to launch \"%s\": %s", component.bugtracker, err.message);
+                }
 
-            close ();
+                close ();
+            });
+            return;
+        }
+
+        var flow = new ReportFlow (component);
+        flow.add_css_class ("dialog-content-area");
+        flow.back.connect (() => {
+            window_stack.visible_child = components_box;
+            window_stack.remove (flow);
+            set_default_widget (null);
         });
+        flow.close_requested.connect (() => close ());
+        window_stack.add_child (flow);
+        window_stack.visible_child = flow;
+        set_default_widget (null);
     }
 
     private async GenericArray<AppStream.Component> get_compulsory_for_desktop (AppStream.Pool appstream_pool) {
@@ -365,8 +386,8 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     [CCode (instance_pos = -1)]
     private bool filter_function (Gtk.ListBoxRow row) {
         if (search_entry.text != "") {
-            return search_entry.text.down () in ((RepoRow) row).title.down ();
-        } else if (((RepoRow) row).category == category_filter) {
+            return search_entry.text.down () in ((RepoRow) row).component.name.down ();
+        } else if (((RepoRow) row).component.category == category_filter) {
             return true;
         }
         return false;
@@ -374,7 +395,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
 
     [CCode (instance_pos = -1)]
     private int sort_function (Gtk.ListBoxRow row1, Gtk.ListBoxRow row2) {
-        return ((RepoRow) row1).title.collate (((RepoRow) row2).title);
+        return ((RepoRow) row1).component.name.collate (((RepoRow) row2).component.name);
     }
 
     // Components that host Settings pages and Wingpanel indicators (AppStream <extends>).
@@ -382,70 +403,4 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     // com.oculusdesktop.* IDs.
     static string[] SETTINGS_HOSTS = { "com.oculusdesktop.settings", "io.elementary.settings" };
     static string[] PANEL_HOSTS = { "com.oculusdesktop.wingpanel", "io.elementary.wingpanel" };
-
-    // The apps Oculus Desktop ships by default (see os-image preinstall.list), under their current and
-    // pre-rename IDs. Ids that are not installed simply match nothing.
-    static string[] app_entries = {
-         "com.oculusdesktop.software",
-         "com.oculusdesktop.archives",
-         "com.oculusdesktop.calculator",
-         "com.oculusdesktop.calendar",
-         "com.oculusdesktop.camera",
-         "com.oculusdesktop.capnet-assist",
-         "com.oculusdesktop.code",
-         "com.oculusdesktop.feedback",
-         "com.oculusdesktop.files",
-         "com.oculusdesktop.fonts",
-         "com.oculusdesktop.mail",
-         "com.oculusdesktop.maps",
-         "com.oculusdesktop.monitor",
-         "com.oculusdesktop.music",
-         "com.oculusdesktop.photos",
-         "com.oculusdesktop.screenshot",
-         "com.oculusdesktop.settings",
-         "com.oculusdesktop.shortcut-overlay",
-         "com.oculusdesktop.tasks",
-         "com.oculusdesktop.terminal",
-         "com.oculusdesktop.videos",
-         "io.elementary.appcenter",
-         "io.elementary.calculator",
-         "io.elementary.calendar",
-         "io.elementary.camera",
-         "io.elementary.capnet-assist",
-         "io.elementary.code",
-         "io.elementary.files",
-         "io.elementary.mail",
-         "io.elementary.maps",
-         "io.elementary.monitor",
-         "io.elementary.music",
-         "io.elementary.photos",
-         "io.elementary.screenshot",
-         "io.elementary.settings",
-         "io.elementary.shortcut-overlay",
-         "io.elementary.tasks",
-         "io.elementary.terminal",
-         "io.elementary.videos",
-         "com.oculusdesktop.web",
-         "org.gnome.Papers"
-    };
-
-    public enum Category {
-        DEFAULT_APPS,
-        PANEL,
-        SETTINGS,
-        SYSTEM;
-
-        public string to_string () {
-            switch (this) {
-                case PANEL:
-                    return _("Panel Indicators");
-                case SETTINGS:
-                    return _("System Settings");
-                case SYSTEM:
-                    return _("Desktop Components");
-                default:
-                    return _("Default Apps");
-            }
-        }
-    }
 }
