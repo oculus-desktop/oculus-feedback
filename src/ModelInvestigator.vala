@@ -168,6 +168,8 @@ public class Feedback.ModelInvestigator : Investigator {
         var runner = new Marble.ToolRunner (client, registry, "com.oculusdesktop.feedback") {
             max_rounds = 20,
             max_calls = 30,
+            last_round_prompt = "This was your last step and you have no more tools. Reply with the JSON object now, "
+                + "writing the report from what you have found.",
             visible_source = "this computer's logs"
         };
         runner.card.connect ((call) => progress (call.title));
