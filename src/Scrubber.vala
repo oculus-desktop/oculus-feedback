@@ -51,12 +51,15 @@ public class Feedback.Scrubber : Object {
         result = replace (result, "secrets", "(?i)\\b([A-Za-z0-9_-]*(password|passwd|passphrase|secret|token|api[_-]?key|psk|cookie))(\"?\\s*[=:]\\s*\"?)(?!<)[^\\s\"',;&]+", "\\1\\3<secret>");
         result = replace (result, "addresses in links", "([a-z][a-z0-9+.-]*://)[^/\\s:@]+(:[^/\\s@]*)?@", "\\1<credentials>@");
         result = replace (result, "link queries", "([a-z][a-z0-9+.-]*://[^\\s?#\"'<>]*)\\?[^\\s\"'<>]+", "\\1?<query>");
-        result = replace (result, "email addresses", "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.[A-Za-z]{2,}\\b", "<email>");
+        result = replace (result, "email addresses", "\\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.(?!(?:service|slice|scope|socket|timer|mount|target|path|device)\\b)[A-Za-z]{2,}\\b", "<email>");
         result = replace (result, "network names", "(?i)\\b(e?ssid)(\\s*[=:]\\s*|\\s+)(\"[^\"\\n]*\"|'[^'\\n]*'|[^\\s,;]+)", "\\1\\2<network>");
         result = replace (result, "network names", "(?i)\\b(connection|network)(\\s+)'[^'\\n]+'", "\\1\\2'<network>'");
 
         if (home_dir.length > 1) {
-            result = replace (result, "home folder paths", Regex.escape_string (home_dir) + "(?![\\w.-])", "~");
+            // /home is a link to /var/home here, so either spelling names the same folder
+            var spelled = home_dir.has_prefix ("/var/home/") ? home_dir.substring (4) : home_dir;
+            var prefix = spelled.has_prefix ("/home/") ? "(?:/var)?" : "";
+            result = replace (result, "home folder paths", prefix + Regex.escape_string (spelled) + "(?![\\w.-])", "~");
         }
 
         result = replace (result, "home folder paths", "(/var)?/home/(?!<)[^/\\s\"':]+", "/home/<user>");

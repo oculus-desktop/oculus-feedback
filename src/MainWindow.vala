@@ -28,7 +28,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
 
         var header_label = new Granite.HeaderLabel (_("Send feedback for which component?")) {
             hexpand = true,
-            secondary_text = _("Select an item from the list to send feedback or report a problem from your web browser."),
+            secondary_text = _("Select an item from the list to send feedback or report a problem."),
             size = H3
         };
 
@@ -107,7 +107,8 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             try {
                 var loaded = appstream_pool.load_async.end (res);
 
-                foreach (var app in InstalledApps.load (appstream_pool).data) {
+                var apps = InstalledApps.load (appstream_pool);
+                foreach (var app in apps.data) {
                     // Without a tracker there is nowhere to send a report
                     if (app.bugtracker == null) {
                         warning ("No bugtracker URL for '%s'", app.id);

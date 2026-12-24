@@ -24,38 +24,75 @@ namespace Feedback.Diagnostics {
         return "[earlier lines left out]\n" + text.substring (from);
     }
 
-    // The words that name the component in a log line: the app id and the last part of it
-    public string[] words_for (string component_id) {
-        var dot = component_id.last_index_of_char ('.');
-        var last = component_id.substring (dot + 1);
-        return last.length >= 3 && last != component_id ? new string[] { component_id, last } : new string[] { component_id };
-    }
+    // A container or a build can put thousands of characters on one line, its environment among them
+    private const int LINE_MAX = 300;
 
-    public bool mentions (string line, string[] words) {
-        var lower = line.down ();
-        foreach (unowned var word in words) {
-            if (lower.contains (word.down ())) {
-                return true;
-            }
+    public string clip_line (string line) {
+        if (line.length <= LINE_MAX) {
+            return line;
         }
 
-        return false;
+        var cut = LINE_MAX;
+        while (cut > 0 && (line[cut] & 0xC0) == 0x80) {
+            cut--;
+        }
+
+        return line.substring (0, cut) + " …";
     }
 
-    /** Recent journal lines that name the component, else this boot's warnings */
+    private string short_name (string component_id) {
+        var last = component_id.substring (component_id.last_index_of_char ('.') + 1);
+        return last.down ();
+    }
+
+    /**
+     * Whether a journal line is about the component: it holds the app id or the package name, or the program writing
+     * it is named after the component. The last part of an id alone ("files", "code") is too common a word to search for.
+     */
+    public bool mentions (string line, string component_id) {
+        var lower = line.down ();
+        var name = short_name (component_id);
+        if (lower.contains (component_id.down ()) || lower.contains ("oculus-" + name)) {
+            return true;
+        }
+
+        // "Dec 24 08:26:15 host program[123]: message"
+        var fields = lower.split (" ", 6);
+        var colon = lower.index_of (": ");
+        if (fields.length < 5 || colon < 0) {
+            return false;
+        }
+
+        var program = lower.substring (0, colon);
+        program = program.substring (program.last_index_of_char (' ') + 1);
+        var bracket = program.index_of_char ('[');
+        if (bracket >= 0) {
+            program = program.substring (0, bracket);
+        }
+
+        return program == name || program.has_suffix ("." + name);
+    }
+
+    public string clip_lines (string text) {
+        var kept = new StringBuilder ();
+        foreach (unowned var line in text.strip ().split ("\n")) {
+            kept.append (clip_line (line)).append_c ('\n');
+        }
+
+        return kept.str.strip ();
+    }
+
+    /**
+     * Recent journal lines that name the component, "" when there are none. Other programs' lines are never a stand-in:
+     * they say nothing about this fault and can hold anything.
+     */
     public async string logs (string component_id, int max) {
-        var words = words_for (component_id);
         var journal = yield Run.command ({ "journalctl", "-b", "--no-pager", "-o", "short", "-n", "20000" });
         var found = new StringBuilder ();
         foreach (unowned var line in journal.output.split ("\n")) {
-            if (mentions (line, words)) {
-                found.append (line).append_c ('\n');
+            if (mentions (line, component_id)) {
+                found.append (clip_line (line)).append_c ('\n');
             }
-        }
-
-        if (found.len == 0) {
-            var warnings = yield Run.command ({ "journalctl", "-b", "--no-pager", "-p", "warning", "-n", "80" });
-            return tail (warnings.output.strip (), max);
         }
 
         return tail (found.str.strip (), max);
@@ -64,10 +101,12 @@ namespace Feedback.Diagnostics {
     /** The newest recorded crash whose program names the component, "" when there is none */
     public async string last_crash (string component_id, int max) {
         var list = yield Run.command ({ "coredumpctl", "list", "--no-pager", "--no-legend", "--since=-7days" });
-        var words = words_for (component_id);
         string pid = "";
         foreach (unowned var line in list.output.split ("\n")) {
-            if (mentions (line, words)) {
+            // The path is the program that crashed
+            var path = line.substring (int.max (line.index_of_char ('/'), 0)).down ();
+            if (path.contains (component_id.down ()) || path.contains ("oculus-" + short_name (component_id))
+                || path.contains ("/" + short_name (component_id) + " ")) {
                 // "Thu 2026-12-24 08:26:15 EST 3361886  1000  1000 SIGABRT present  /path 10M"
                 var fields = Regex.split_simple ("\\s+", line.strip ());
                 if (fields.length > 4) {

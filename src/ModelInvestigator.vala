@@ -99,7 +99,7 @@ public class Feedback.ModelInvestigator : Investigator {
                 var journal = yield Run.command (argv);
                 var word = args.get_string_member_with_default ("contains", "").down ();
                 if (word == "") {
-                    return Diagnostics.tail (journal.output, OUTPUT_MAX);
+                    return Diagnostics.tail (Diagnostics.clip_lines (journal.output), OUTPUT_MAX);
                 }
                 // The whole boot, searched here
                 argv[3] = "20000";
@@ -107,7 +107,7 @@ public class Feedback.ModelInvestigator : Investigator {
                 var found = new StringBuilder ();
                 foreach (unowned var line in journal.output.split ("\n")) {
                     if (line.down ().contains (word)) {
-                        found.append (line).append_c ('\n');
+                        found.append (Diagnostics.clip_line (line)).append_c ('\n');
                     }
                 }
                 return Diagnostics.tail (found.str, OUTPUT_MAX);
@@ -155,9 +155,10 @@ public class Feedback.ModelInvestigator : Investigator {
         this.cancel = cancel;
 
         progress (_("Collecting logs"));
-        var bundle = "Recent log lines:\n%s\n\nLast crash:\n%s".printf (
-            yield Diagnostics.logs (brief.component_id, OUTPUT_MAX),
-            yield Diagnostics.last_crash (brief.component_id, OUTPUT_MAX)
+        var lines = yield Diagnostics.logs (brief.component_id, OUTPUT_MAX);
+        var crash = yield Diagnostics.last_crash (brief.component_id, OUTPUT_MAX);
+        var bundle = "Recent log lines that name it:\n%s\n\nLast crash:\n%s".printf (
+            lines != "" ? lines : "none", crash != "" ? crash : "none"
         );
         var question = scrubber.scrub (brief.description ());
         var visible = scrubber.scrub (bundle);

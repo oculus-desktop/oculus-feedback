@@ -12,6 +12,20 @@ namespace Feedback.SystemInfo {
     }
 
     /** The booted deployment out of `rpm-ostree status --json`: `bootc status` needs root */
+    // Without how rpm-ostree fetches it ("ostree-unverified-registry:", "ostree-image-signed:docker://")
+    private string image_name (string reference) {
+        if (!reference.has_prefix ("ostree-")) {
+            return reference;
+        }
+
+        var transport = reference.index_of ("docker://");
+        if (transport >= 0) {
+            return reference.substring (transport + "docker://".length);
+        }
+
+        return reference.substring (reference.index_of_char (':') + 1);
+    }
+
     public void read_status (Info info, string json) {
         try {
             var parser = new Json.Parser ();
@@ -24,7 +38,7 @@ namespace Feedback.SystemInfo {
 
                 info.image_digest = deployment.get_string_member_with_default ("container-image-reference-digest", "");
                 info.status = "Booted image: %s\nDigest: %s\nVersion: %s".printf (
-                    deployment.get_string_member_with_default ("container-image-reference", "unknown"),
+                    image_name (deployment.get_string_member_with_default ("container-image-reference", "unknown")),
                     info.image_digest,
                     deployment.get_string_member_with_default ("version", "unknown")
                 );

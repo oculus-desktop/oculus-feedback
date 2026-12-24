@@ -61,8 +61,18 @@ void test_codex_events () {
     assert_cmpstr (failed.error, CompareOperator.EQ, "quota");
 }
 
+private void test_log_lines () {
+    var files = "com.oculusdesktop.files";
+    assert (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc com.oculusdesktop.files[12]: broke", files));
+    assert (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc io.elementary.files[12]: broke", files));
+    assert (Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc systemd[1]: app-flatpak-com.oculusdesktop.files-9.scope: Failed", files));
+    assert (!Feedback.Diagnostics.mentions ("Dec 24 08:00:00 pc podman[12]: createFiles=abc, files=3", files));
+    assert (Feedback.Diagnostics.clip_line (string.nfill (5000, 'a')).length < 400);
+}
+
 public int main (string[] args) {
     Test.init (ref args);
+    Test.add_func ("/logs/lines", test_log_lines);
     Test.add_func ("/models/choice", test_model_choice);
     Test.add_func ("/agents/claude", test_claude_events);
     Test.add_func ("/agents/codex", test_codex_events);

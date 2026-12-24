@@ -26,9 +26,11 @@ investigation_test = executable(
     'InvestigationTest',
     'InvestigationTest.vala',
     meson.project_source_root() / 'src' / 'AgentEvents.vala',
+    meson.project_source_root() / 'src' / 'Diagnostics.vala',
+    meson.project_source_root() / 'src' / 'Run.vala',
     meson.project_source_root() / 'src' / 'ModelChoice.vala',
     meson.project_source_root() / 'src' / 'Reply.vala',
-    dependencies: [dependency('glib-2.0'), dependency('gobject-2.0'), dependency('json-glib-1.0')],
+    dependencies: [dependency('glib-2.0'), dependency('gio-2.0'), dependency('json-glib-1.0')],
     install: false
 )
 

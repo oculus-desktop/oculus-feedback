@@ -160,7 +160,10 @@ public class Feedback.ReportFlow : Gtk.Box {
         content.append (error_label);
 
         var back_button = button (_("Back"));
-        back_button.clicked.connect (() => back ());
+        back_button.clicked.connect (() => {
+            cancel.cancel ();
+            back ();
+        });
         var open = button (_("Copy and Open GitHub"), true);
         open.visible = false;
         open.clicked.connect (() => {
@@ -230,7 +233,10 @@ public class Feedback.ReportFlow : Gtk.Box {
         content.append (describe_error);
 
         var back_button = button (_("Back"));
-        back_button.clicked.connect (() => back ());
+        back_button.clicked.connect (() => {
+            cancel.cancel ();
+            back ();
+        });
 
         write_button = button (_("Review…"), true);
         write_button.clicked.connect (() => write_by_hand.begin ());
@@ -393,7 +399,7 @@ public class Feedback.ReportFlow : Gtk.Box {
             report.logs = yield Diagnostics.logs (component.id, 8000);
             var crash = yield Diagnostics.last_crash (component.id, 8000);
             if (crash != "") {
-                report.logs += "\n\n" + crash;
+                report.logs = (report.logs + "\n\n" + crash).strip ();
             }
         }
 
