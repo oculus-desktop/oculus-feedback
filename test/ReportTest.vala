@@ -97,13 +97,15 @@ void test_command_check () {
     foreach (unowned var good in new string[] {
         "journalctl -b -p warning", "journalctl --user -u foo.service --since '1 hour ago'", "coredumpctl list",
         "coredumpctl info 123", "coredumpctl", "rpm -q gtk4", "rpm -qa", "flatpak info com.oculusdesktop.quill",
-        "rpm-ostree status"
+        "rpm-ostree status", "journalctl -g \"gst|pipewire\"", "journalctl -g 'a$(b);c'", "journalctl -g \"com\\.example|x\""
     }) {
         if (!CommandCheck.allowed (good)) {
             error ("refused: %s", good);
         }
     }
     foreach (unowned var bad in new string[] {
+        "journalctl -g \"a\" | sh", "journalctl -g \"$(id)\"", "journalctl -g \"`id`\"", "journalctl -g 'a' ; id",
+        "journalctl -g \"a\\\" ; id", "journalctl -g 'a", "journalctl \\; id", "journalctl -g \"x\"\nid",
         "rm -rf /", "journalctl --vacuum-size=1M", "journalctl --vac=1M", "journalctl --rotate", "journalctl; id",
         "journalctl | sh", "journalctl $(id)", "journalctl `id`", "journalctl > /tmp/x", "journalctl\nid",
         "coredumpctl gdb 1", "coredumpctl dump 1", "coredumpctl info -o /tmp/x", "coredumpctl debug",

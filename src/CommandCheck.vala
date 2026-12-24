@@ -9,11 +9,8 @@
  */
 namespace Feedback.CommandCheck {
     public bool allowed (string command) {
-        // No pipes, lists, redirections, substitutions or second lines
-        foreach (unowned var bad in new string[] { ";", "&", "|", "<", ">", "$", "`", "\n", "\r", "(", ")", "{", "}", "\\" }) {
-            if (command.contains (bad)) {
-                return false;
-            }
+        if (!single_command (command)) {
+            return false;
         }
 
         string[] argv;
@@ -44,6 +41,42 @@ namespace Feedback.CommandCheck {
             default:
                 return false;
         }
+    }
+
+    // No pipes, lists, redirections, substitutions or second lines. Inside quotes "a|b" is only a search pattern.
+    private bool single_command (string command) {
+        char quote = 0;
+        for (int i = 0; i < command.length; i++) {
+            var c = command[i];
+            if (c == '\n' || c == '\r') {
+                return false;
+            }
+
+            if (quote == '\'') {
+                if (c == quote) {
+                    quote = 0;
+                }
+            } else if (quote == '"') {
+                // The shell still expands these between double quotes
+                if (c == '$' || c == '`') {
+                    return false;
+                }
+                if (c == '\\') {
+                    i++;
+                    if (i < command.length && (command[i] == '\n' || command[i] == '\r')) {
+                        return false;
+                    }
+                } else if (c == quote) {
+                    quote = 0;
+                }
+            } else if (c == '\'' || c == '"') {
+                quote = c;
+            } else if (";&|<>$`(){}\\".index_of_char (c) >= 0) {
+                return false;
+            }
+        }
+
+        return quote == 0;
     }
 
     private bool subcommand_is (string[] argv, string[] names) {

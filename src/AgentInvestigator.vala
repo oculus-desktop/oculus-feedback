@@ -46,9 +46,13 @@ public class Feedback.AgentInvestigator : Investigator {
             return found;
         }
 
+        // mise is how tools are installed here; its shims come first among the places a short PATH misses
         var home = Environment.get_home_dir ();
-        foreach (unowned var folder in new string[] { ".local/bin", ".local/share/mise/shims", ".npm-global/bin", "bin" }) {
-            var path = Path.build_filename (home, folder, kind.binary ());
+        var mise = Environment.get_variable ("MISE_DATA_DIR") ?? Path.build_filename (home, ".local/share/mise");
+        foreach (unowned var folder in new string[] {
+            Path.build_filename (mise, "shims"), Path.build_filename (home, ".local/bin"), Path.build_filename (home, "bin")
+        }) {
+            var path = Path.build_filename (folder, kind.binary ());
             if (FileUtils.test (path, FileTest.IS_EXECUTABLE)) {
                 return path;
             }
@@ -59,7 +63,23 @@ public class Feedback.AgentInvestigator : Investigator {
 
     public static async bool signed_in (Kind kind, string program) {
         string[] argv = kind == CLAUDE ? new string[] { program, "auth", "status" } : new string[] { program, "login", "status" };
-        return (yield Run.command (argv)).ok;
+        try {
+            var launcher = new SubprocessLauncher (SubprocessFlags.STDOUT_SILENCE | SubprocessFlags.STDERR_SILENCE);
+            launcher.set_cwd (work_root ());
+            var process = launcher.spawnv (argv);
+            yield process.wait_async ();
+            return process.get_successful ();
+        } catch (Error e) {
+            debug ("%s: %s", program, e.message);
+            return false;
+        }
+    }
+
+    // Under the home folder on purpose: a mise shim only finds a tool set in ~/mise.toml from inside it
+    private static string work_root () {
+        var root = Path.build_filename (Environment.get_user_cache_dir (), "oculus-feedback");
+        DirUtils.create_with_parents (root, 0700);
+        return root;
     }
 
     /** Claude Code settings for a run: every shell command is checked by us, and keys and passwords stay unread */
@@ -119,7 +139,10 @@ public class Feedback.AgentInvestigator : Investigator {
     }
 
     public override async Reply investigate (Brief brief, Cancellable cancel) throws Error {
-        var work = DirUtils.make_tmp ("oculus-feedback-XXXXXX");
+        var work = DirUtils.mkdtemp (Path.build_filename (work_root (), "run-XXXXXX"));
+        if (work == null) {
+            throw new IOError.FAILED (_("Could not make a folder in %s.").printf (work_root ()));
+        }
         var schema_file = Path.build_filename (work, "reply.json");
         FileUtils.set_contents (schema_file, Reply.SCHEMA);
         var settings = claude_settings (FileUtils.read_link ("/proc/self/exe"));
