@@ -11,6 +11,9 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     private Gtk.Widget components_box;
     // For the rows of Apps: a component listed there is not listed again under Desktop Components
     private GenericSet<string> listed_apps = new GenericSet<string> (str_hash, str_equal);
+    // Every app found, and a crash to open once they are
+    private GenericArray<Component>? installed = null;
+    private string crash_waiting = "";
 
     public MainWindow (Gtk.Application application) {
         Object (
@@ -108,6 +111,11 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
                 var loaded = appstream_pool.load_async.end (res);
 
                 var apps = InstalledApps.load (appstream_pool);
+                installed = apps;
+                if (crash_waiting != "") {
+                    open_crash.begin (crash_waiting);
+                    crash_waiting = "";
+                }
                 foreach (var app in apps.data) {
                     // Without a tracker there is nowhere to send a report
                     if (app.bugtracker == null) {
@@ -178,6 +186,11 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         };
         report_button.add_css_class (Granite.CssClass.SUGGESTED);
 
+        var notify_check = new Gtk.CheckButton.with_label (_("Tell me when an app closes unexpectedly")) {
+            margin_top = 12
+        };
+        Application.settings.bind ("notify-crashes", notify_check, "active", SettingsBindFlags.DEFAULT);
+
         var button_box = new Gtk.Box (Gtk.Orientation.HORIZONTAL, 0) {
             halign = Gtk.Align.END,
             homogeneous = true
@@ -194,6 +207,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         grid.attach (header_label, 1, 0);
         grid.attach (search_entry, 0, 2, 2);
         grid.attach (frame, 0, 3, 2);
+        grid.attach (notify_check, 0, 4, 2);
 
         var dialog_vbox = new Gtk.Box (Gtk.Orientation.VERTICAL, 0);
         dialog_vbox.add_css_class ("dialog-vbox");
@@ -281,6 +295,24 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         });
     }
 
+    /** Starts a report of the crash of process `pid` */
+    public void report_crash (string pid) {
+        if (installed == null) {
+            crash_waiting = pid;
+        } else {
+            open_crash.begin (pid);
+        }
+    }
+
+    private async void open_crash (string pid) {
+        var entry = yield CrashRecord.entry_of (pid);
+        var crashed = entry != null ? yield CrashWatcher.identify (pid, entry, installed) : null;
+        // A report already being written is not thrown away
+        if (crashed != null && window_stack.visible_child == components_box) {
+            report_on (crashed.component, pid);
+        }
+    }
+
     private void append_row (Component component) {
         listbox.append (new RepoRow (component));
     }
@@ -303,7 +335,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         });
     }
 
-    private void report_on (Component component) {
+    private void report_on (Component component, string crash_pid = "") {
         // Somebody else's app with AI off: its own tracker, in the browser, as ever
         if (!Routing.goes_to_central (component.bugtracker, false) && !Marble.AiGate.get_default ().available) {
             var uri_launcher = new Gtk.UriLauncher (component.bugtracker);
@@ -319,7 +351,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             return;
         }
 
-        var flow = new ReportFlow (component);
+        var flow = new ReportFlow (component, crash_pid);
         flow.add_css_class ("dialog-content-area");
         flow.back.connect (() => {
             window_stack.visible_child = components_box;

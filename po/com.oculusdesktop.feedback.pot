@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.oculusdesktop.feedback\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:28-0500\n"
+"POT-Creation-Date: 2026-12-24 15:36-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -32,20 +32,41 @@ msgstr ""
 msgid "%s stopped without an answer."
 msgstr ""
 
-#: src/Component.vala:27
+#: src/Component.vala:29
 msgid "Panel Indicators"
 msgstr ""
 
-#: src/Component.vala:29
+#: src/Component.vala:31
 msgid "System Settings"
 msgstr ""
 
-#: src/Component.vala:31
+#: src/Component.vala:33
 msgid "Desktop Components"
 msgstr ""
 
-#: src/Component.vala:33
+#: src/Component.vala:35
 msgid "Apps"
+msgstr ""
+
+#: src/CrashWatcher.vala:118 src/ReportFlow.vala:628
+msgid "Report"
+msgstr ""
+
+#: src/CrashWatcher.vala:118
+msgid "Look Into It"
+msgstr ""
+
+#: src/CrashWatcher.vala:118
+msgid "Don’t Show These"
+msgstr ""
+
+#: src/CrashWatcher.vala:124
+#, c-format
+msgid "%s closed unexpectedly"
+msgstr ""
+
+#: src/CrashWatcher.vala:125
+msgid "Feedback can look into what happened and help you report it."
 msgstr ""
 
 #: src/Engines.vala:158
@@ -69,50 +90,54 @@ msgstr ""
 msgid "A cloud model you have set up."
 msgstr ""
 
-#: src/MainWindow.vala:19 src/ReportFlow.vala:535
+#: src/MainWindow.vala:22 src/ReportFlow.vala:543
 msgid "Feedback"
 msgstr ""
 
-#: src/MainWindow.vala:29
+#: src/MainWindow.vala:32
 msgid "Send feedback for which component?"
 msgstr ""
 
-#: src/MainWindow.vala:31
+#: src/MainWindow.vala:34
 msgid "Select an item from the list to send feedback or report a problem."
 msgstr ""
 
-#: src/MainWindow.vala:37
+#: src/MainWindow.vala:40
 msgid "Search"
 msgstr ""
 
-#: src/MainWindow.vala:53 src/MainWindow.vala:55
+#: src/MainWindow.vala:56 src/MainWindow.vala:58
 msgid "Categories"
 msgstr ""
 
-#: src/MainWindow.vala:79
+#: src/MainWindow.vala:82
 msgid ""
 "Change search terms to the name of an installed app, panel indicator, system "
 "settings page, or desktop component."
 msgstr ""
 
-#: src/MainWindow.vala:160
+#: src/MainWindow.vala:168
 msgid "Components"
 msgstr ""
 
-#: src/MainWindow.vala:172
+#: src/MainWindow.vala:180
 msgid "Cancel"
 msgstr ""
 
-#: src/MainWindow.vala:176
+#: src/MainWindow.vala:184
 msgid "Send Feedback…"
 msgstr ""
 
-#: src/MainWindow.vala:263
+#: src/MainWindow.vala:189
+msgid "Tell me when an app closes unexpectedly"
+msgstr ""
+
+#: src/MainWindow.vala:277
 #, c-format
 msgid "No results found for “%s”"
 msgstr ""
 
-#: src/MainWindow.vala:264
+#: src/MainWindow.vala:278
 msgid "Search Results"
 msgstr ""
 
@@ -167,154 +192,160 @@ msgstr ""
 msgid "The model did not write a report."
 msgstr ""
 
-#: src/ReportFlow.vala:151
+#. For them to add to: what they were doing is what only they know
+#: src/ReportFlow.vala:84
+#, c-format
+msgid "%s closed unexpectedly."
+msgstr ""
+
+#: src/ReportFlow.vala:159
 msgid "Sign in to GitHub to send feedback"
 msgstr ""
 
-#: src/ReportFlow.vala:152
+#: src/ReportFlow.vala:160
 msgid ""
 "Reports are filed from your GitHub account, so that we can ask you about "
 "them."
 msgstr ""
 
-#: src/ReportFlow.vala:155
+#: src/ReportFlow.vala:163
 msgid "Copy this code, then enter it on the GitHub page."
 msgstr ""
 
-#: src/ReportFlow.vala:162 src/ReportFlow.vala:235 src/ReportFlow.vala:627
+#: src/ReportFlow.vala:170 src/ReportFlow.vala:243 src/ReportFlow.vala:636
 msgid "Back"
 msgstr ""
 
-#: src/ReportFlow.vala:167
+#: src/ReportFlow.vala:175
 msgid "Copy and Open GitHub"
 msgstr ""
 
-#: src/ReportFlow.vala:173
+#: src/ReportFlow.vala:181
 msgid "Sign In"
 msgstr ""
 
-#: src/ReportFlow.vala:181
+#: src/ReportFlow.vala:189
 msgid "GitHub did not sign you in. Try again."
 msgstr ""
 
-#: src/ReportFlow.vala:211
+#: src/ReportFlow.vala:219
 #, c-format
 msgid "Report a problem with %s"
 msgstr ""
 
-#: src/ReportFlow.vala:215
+#: src/ReportFlow.vala:223
 msgid "What happened?"
 msgstr ""
 
-#: src/ReportFlow.vala:216
+#: src/ReportFlow.vala:224
 msgid "What did you expect?"
 msgstr ""
 
-#: src/ReportFlow.vala:217
+#: src/ReportFlow.vala:225
 msgid "Include recent log lines"
 msgstr ""
 
-#: src/ReportFlow.vala:221
+#: src/ReportFlow.vala:229
 msgid "Let AI investigate"
 msgstr ""
 
-#: src/ReportFlow.vala:222
+#: src/ReportFlow.vala:230
 msgid ""
 "It reads logs and crash reports, asks you what it needs, and writes the "
 "report for you to check."
 msgstr ""
 
-#: src/ReportFlow.vala:241
+#: src/ReportFlow.vala:249
 msgid "Review…"
 msgstr ""
 
-#: src/ReportFlow.vala:243 src/ReportFlow.vala:525
+#: src/ReportFlow.vala:251 src/ReportFlow.vala:533
 msgid "Investigate"
 msgstr ""
 
-#: src/ReportFlow.vala:249
+#: src/ReportFlow.vala:257
 msgid "Report Upstream"
 msgstr ""
 
-#: src/ReportFlow.vala:282
+#: src/ReportFlow.vala:290
 #, c-format
 msgid "%s on %s"
 msgstr ""
 
-#: src/ReportFlow.vala:310
+#: src/ReportFlow.vala:318
 msgid "Write It Myself"
 msgstr ""
 
-#: src/ReportFlow.vala:328
+#: src/ReportFlow.vala:336
 #, c-format
 msgid ""
 "%s is the best model for finding faults that this PC can run. It is a %s "
 "download (%s)."
 msgstr ""
 
-#: src/ReportFlow.vala:332
+#: src/ReportFlow.vala:340
 msgid "It uses system memory, so it is slower."
 msgstr ""
 
-#: src/ReportFlow.vala:336
+#: src/ReportFlow.vala:344
 #, c-format
 msgid "Install %s"
 msgstr ""
 
-#: src/ReportFlow.vala:340
+#: src/ReportFlow.vala:348
 msgid "There is not enough free disk space for it."
 msgstr ""
 
-#: src/ReportFlow.vala:370
+#: src/ReportFlow.vala:378
 msgid "Say what happened first."
 msgstr ""
 
-#: src/ReportFlow.vala:414
+#: src/ReportFlow.vala:422
 msgid "Nothing personal was found to remove."
 msgstr ""
 
-#: src/ReportFlow.vala:414
+#: src/ReportFlow.vala:422
 #, c-format
 msgid "Removed — %s"
 msgstr ""
 
-#: src/ReportFlow.vala:425
+#: src/ReportFlow.vala:433
 msgid "Investigating"
 msgstr ""
 
-#: src/ReportFlow.vala:434
+#: src/ReportFlow.vala:442
 msgid "Stop"
 msgstr ""
 
-#: src/ReportFlow.vala:473
+#: src/ReportFlow.vala:481
 msgid "Your answer"
 msgstr ""
 
-#: src/ReportFlow.vala:474
+#: src/ReportFlow.vala:482
 msgid "Answer"
 msgstr ""
 
-#: src/ReportFlow.vala:480
+#: src/ReportFlow.vala:488
 #, c-format
 msgid "You answered: %s"
 msgstr ""
 
-#: src/ReportFlow.vala:515
+#: src/ReportFlow.vala:523
 msgid "What you wrote"
 msgstr ""
 
-#: src/ReportFlow.vala:516
+#: src/ReportFlow.vala:524
 msgid ""
 "Log lines, crash reports and details of this PC that it reads, with personal "
 "data removed"
 msgstr ""
 
-#: src/ReportFlow.vala:521
+#: src/ReportFlow.vala:529
 #, c-format
 msgid "Let %s investigate?"
 msgstr ""
 
-#: src/ReportFlow.vala:522
+#: src/ReportFlow.vala:530
 #, c-format
 msgid ""
 "%s reads files on this PC, without changing them, and sends what it reads to "
@@ -322,46 +353,42 @@ msgid ""
 "what it reads."
 msgstr ""
 
-#: src/ReportFlow.vala:575
+#: src/ReportFlow.vala:584
 #, c-format
 msgid "Getting the source of %s from GitHub"
 msgstr ""
 
-#: src/ReportFlow.vala:578
+#: src/ReportFlow.vala:587
 #, c-format
 msgid "Starting %s"
 msgstr ""
 
-#: src/ReportFlow.vala:602
+#: src/ReportFlow.vala:611
 #, c-format
 msgid "The investigation failed: %s"
 msgstr ""
 
-#: src/ReportFlow.vala:613
+#: src/ReportFlow.vala:622
 msgid "Check the report"
 msgstr ""
 
-#: src/ReportFlow.vala:614
+#: src/ReportFlow.vala:623
 msgid "It will be public on GitHub. Edit anything you would not share."
 msgstr ""
 
-#: src/ReportFlow.vala:619
-msgid "Report"
-msgstr ""
-
-#: src/ReportFlow.vala:629
+#: src/ReportFlow.vala:638
 msgid "Post Report"
 msgstr ""
 
-#: src/ReportFlow.vala:646
+#: src/ReportFlow.vala:655
 #, c-format
 msgid "It was not posted: %s"
 msgstr ""
 
-#: src/ReportFlow.vala:653
+#: src/ReportFlow.vala:662
 msgid "Thank you. Your report is filed."
 msgstr ""
 
-#: src/ReportFlow.vala:655
+#: src/ReportFlow.vala:664
 msgid "Close"
 msgstr ""

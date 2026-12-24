@@ -45,8 +45,11 @@ public class Feedback.ReportFlow : Gtk.Box {
     private Gtk.Label post_error;
     private Gtk.Button post_button;
 
-    public ReportFlow (Component component) {
-        Object (component: component, orientation: Gtk.Orientation.VERTICAL, spacing: 12);
+    // The process of the crash being reported, "" when the person picked the component themselves
+    public string crash_pid { get; construct; }
+
+    public ReportFlow (Component component, string crash_pid = "") {
+        Object (component: component, crash_pid: crash_pid, orientation: Gtk.Orientation.VERTICAL, spacing: 12);
     }
 
     construct {
@@ -76,6 +79,11 @@ public class Feedback.ReportFlow : Gtk.Box {
         }
 
         stack.visible_child_name = "describe";
+        if (crash_pid != "" && text_of (happened_view) == "") {
+            // For them to add to: what they were doing is what only they know
+            happened_view.buffer.text = _("%s closed unexpectedly.").printf (component.name) + "\n";
+            logs_check.active = true;
+        }
         happened_view.grab_focus ();
         yield load_engines ();
     }
@@ -397,7 +405,7 @@ public class Feedback.ReportFlow : Gtk.Box {
         report.expected = text_of (expected_view);
         if (logs_check.active) {
             report.logs = yield Diagnostics.logs (component.id, 8000);
-            var crash = yield Diagnostics.last_crash (component.id, 8000);
+            var crash = yield Diagnostics.crash_of (component.id, crash_pid, 8000);
             if (crash != "") {
                 report.logs = (report.logs + "\n\n" + crash).strip ();
             }
@@ -566,6 +574,7 @@ public class Feedback.ReportFlow : Gtk.Box {
             area = Report.area_for (component.id),
             component_id = component.id,
             component_name = component.name,
+            crash_pid = crash_pid,
             what_happened = text_of (happened_view),
             expected = text_of (expected_view)
         };
@@ -588,7 +597,7 @@ public class Feedback.ReportFlow : Gtk.Box {
             report.logs = reply.logs;
             if (brief.source != null) {
                 report.suspected_code = brief.source.cite (reply.code);
-                var crash = yield Diagnostics.last_crash (component.id, 8000);
+                var crash = yield Diagnostics.crash_of (component.id, crash_pid, 8000);
                 report.stack_code = brief.source.describe (yield brief.source.locate (crash));
             }
             report.investigator = investigator.label;

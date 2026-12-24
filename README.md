@@ -19,6 +19,13 @@ their provider; Feedback says so before starting one.
 
 Based on upstream work by elementary, Inc. ([elementary/feedback](https://github.com/elementary/feedback)).
 
+## Crash notifications
+
+`com.oculusdesktop.feedback --watch-crashes` starts with the session and follows the journal for your own core dumps.
+When a listed app or an `oculus-` part of the desktop crashes, a notification offers to open Feedback on that crash.
+It asks about a program at most once a day, ignores programs run from outside the system or a Flatpak (your own builds),
+and reads or sends nothing further unless you take the offer. Turn it off in Feedback's window or from the notification.
+
 ## Building, Testing, and Installation
 
 You'll need the following dependencies:

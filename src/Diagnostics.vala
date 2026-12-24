@@ -98,6 +98,15 @@ namespace Feedback.Diagnostics {
         return tail (found.str.strip (), max);
     }
 
+    /** The crash the person was asked about when `pid` names one, else the newest of the component */
+    public async string crash_of (string component_id, string pid, int max) {
+        if (pid != "") {
+            return yield CrashRecord.collect (pid, max);
+        }
+
+        return yield last_crash (component_id, max);
+    }
+
     /** The newest recorded crash whose program names the component, "" when there is none */
     public async string last_crash (string component_id, int max) {
         var list = yield Run.command ({ "coredumpctl", "list", "--no-pager", "--no-legend", "--since=-7days" });

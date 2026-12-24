@@ -20,6 +20,15 @@ install_data(
 )
 
 i18n.merge_file(
+    input: 'crashes.desktop.in',
+    output: meson.project_name() + '.crashes.desktop',
+    po_dir: join_paths(meson.project_source_root(), 'po', 'extra'),
+    type: 'desktop',
+    install: true,
+    install_dir: join_paths(get_option('sysconfdir'), 'xdg', 'autostart'),
+)
+
+i18n.merge_file(
     input: 'feedback.desktop.in',
     output: meson.project_name() + '.desktop',
     po_dir: join_paths(meson.project_source_root(), 'po', 'extra'),

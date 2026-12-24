@@ -24,12 +24,16 @@ public class Feedback.Application : Gtk.Application {
     public Application () {
         Object (
             application_id: "com.oculusdesktop.feedback",
-            flags: ApplicationFlags.FLAGS_NONE
+            flags: ApplicationFlags.HANDLES_COMMAND_LINE
         );
     }
 
     static construct {
         settings = new Settings ("com.oculusdesktop.feedback");
+        localize ();
+    }
+
+    private static void localize () {
         GLib.Intl.setlocale (LocaleCategory.ALL, "");
         GLib.Intl.bindtextdomain (GETTEXT_PACKAGE, LOCALEDIR);
         GLib.Intl.bind_textdomain_codeset (GETTEXT_PACKAGE, "UTF-8");
@@ -71,14 +75,46 @@ public class Feedback.Application : Gtk.Application {
         active_window.present ();
     }
 
+    protected override int command_line (ApplicationCommandLine line) {
+        var args = line.get_arguments ();
+        activate ();
+        if (args.length > 2 && args[1] == "--crash" && Regex.match_simple ("^[0-9]+$", args[2])) {
+            ((MainWindow) active_window).report_crash (args[2]);
+        }
+
+        return 0;
+    }
+
     public static int main (string[] args) {
         // The hook a coding agent runs before each shell command (see AgentInvestigator)
         if (args.length > 1 && args[1] == "--check-command") {
             return check_command ();
         }
 
+        if (args.length > 1 && args[1] == "--watch-crashes") {
+            return watch_crashes ();
+        }
+
         var app = new Application ();
         return app.run (args);
+    }
+
+    private static int watch_crashes () {
+        localize ();
+        var loop = new MainLoop ();
+        var status = 0;
+        var watcher = new CrashWatcher ();
+        watcher.start.begin ((obj, res) => {
+            try {
+                watcher.start.end (res);
+            } catch (Error e) {
+                warning ("Stopped watching for crashes: %s", e.message);
+                status = 1;
+            }
+            loop.quit ();
+        });
+        loop.run ();
+        return status;
     }
 
     // Exit status 2 stops the command; anything unexpected is refused too

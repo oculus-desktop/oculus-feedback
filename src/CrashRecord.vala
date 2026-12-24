@@ -11,7 +11,7 @@
  * before it leaves this computer.
  */
 namespace Feedback.CrashRecord {
-    private const string COREDUMP_MESSAGE_ID = "fc2e22bc6ee647b6b90729ab34a250b1";
+    public const string COREDUMP_MESSAGE_ID = "fc2e22bc6ee647b6b90729ab34a250b1";
 
     // Environment that changes how a program behaves
     private const string[] SETTINGS = {
@@ -34,13 +34,18 @@ namespace Feedback.CrashRecord {
     // A browser's core can be many gigabytes; its message is not worth reading all of them
     private const int64 SCAN_MAX = 1024 * 1024 * 1024;
 
-    /** The record of the newest crash of process `pid`, at most `max` bytes, "" when there is none */
-    public async string collect (string pid, int max) {
+    /** The journal's entry for the newest core dump of process `pid`, null when there is none */
+    public async Json.Object? entry_of (string pid) {
         var found = yield Run.command ({
             "journalctl", "--no-pager", "--all", "-o", "json", "-n", "1",
             "MESSAGE_ID=" + COREDUMP_MESSAGE_ID, "COREDUMP_PID=" + pid
         });
-        var entry = parse (found.output);
+        return parse (found.output);
+    }
+
+    /** The record of the newest crash of process `pid`, at most `max` bytes, "" when there is none */
+    public async string collect (string pid, int max) {
+        var entry = yield entry_of (pid);
         if (entry == null) {
             // Without the journal entry, what coredumpctl prints
             var info = yield Run.command ({ "coredumpctl", "info", "--no-pager", pid });
@@ -91,7 +96,7 @@ namespace Feedback.CrashRecord {
     }
 
     // A field that is not text comes as an array of bytes, which is left out
-    private string field (Json.Object entry, string name) {
+    public string field (Json.Object entry, string name) {
         if (!entry.has_member (name)) {
             return "";
         }

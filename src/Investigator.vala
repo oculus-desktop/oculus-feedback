@@ -48,6 +48,8 @@ public class Feedback.Brief : Object {
     // What Feedback knows without asking a model: how the component is installed, and the template's area for it
     public string installed_as { get; set; default = ""; }
     public string area { get; set; default = ""; }
+    // The crash being reported, when Feedback was opened on one
+    public string crash_pid { get; set; default = ""; }
     // The component's source, when it is one of ours and could be fetched
     public SourceTree? source { get; set; default = null; }
 

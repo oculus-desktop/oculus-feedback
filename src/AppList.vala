@@ -9,6 +9,8 @@
 namespace Feedback.AppList {
     public const string OCULUS_ID_PREFIX = "com.oculusdesktop.";
 
+    private const string[] INTERPRETERS = { "sh", "bash", "env", "gjs", "flatpak" };
+
     public enum Origin {
         // Part of the OS image
         IMAGE,
@@ -40,6 +42,35 @@ namespace Feedback.AppList {
             default:
                 return false;
         }
+    }
+
+    /**
+     * What to report a crash of, "" for nothing Feedback handles: the app id of a listed app, or the program's name for
+     * a part of the desktop that Oculus packages. Programs run from anywhere else, a build among them, are nobody's.
+     *
+     * @param owner the package that owns `exe`
+     * @param programs program name to app id, for the apps of the image
+     */
+    public string crashed (string exe, string flatpak_id, string owner, GenericSet<string> ids, HashTable<string, string> programs) {
+        if (flatpak_id != "") {
+            return flatpak_id in ids ? flatpak_id : "";
+        }
+
+        if (!exe.has_prefix ("/usr/")) {
+            return "";
+        }
+
+        // A launcher that runs a script says nothing about what else its interpreter was doing
+        var name = Path.get_basename (exe);
+        if (name in INTERPRETERS || name.has_prefix ("python")) {
+            return "";
+        }
+
+        if (programs.contains (name)) {
+            return programs[name];
+        }
+
+        return owner.has_prefix ("oculus-") ? name : "";
     }
 
     /** The app ids in /usr/share/oculus/preinstall.list: one per line, "#" starts a comment */

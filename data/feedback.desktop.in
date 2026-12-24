@@ -11,4 +11,5 @@ Icon=com.oculusdesktop.feedback
 Exec=com.oculusdesktop.feedback
 Terminal=false
 StartupNotify=true
+X-GNOME-UsesNotifications=true
 OnlyShowIn=Pantheon;

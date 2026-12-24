@@ -186,7 +186,7 @@ public class Feedback.ModelInvestigator : Investigator {
 
         progress (_("Collecting logs"));
         var lines = yield Diagnostics.logs (brief.component_id, OUTPUT_MAX);
-        var crash = yield Diagnostics.last_crash (brief.component_id, CRASH_MAX);
+        var crash = yield Diagnostics.crash_of (brief.component_id, brief.crash_pid, CRASH_MAX);
         var bundle = "Recent log lines that name it:\n%s\n\nLast crash:\n%s".printf (
             lines != "" ? lines : "none", crash != "" ? crash : "none"
         );

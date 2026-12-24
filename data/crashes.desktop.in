@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+
+Name=Crash Reports
+Comment=Offers to report an app that closed unexpectedly
+
+Icon=com.oculusdesktop.feedback
+Exec=com.oculusdesktop.feedback --watch-crashes
+Terminal=false
+NoDisplay=true
+OnlyShowIn=Pantheon;
+X-GNOME-AutoRestart=true
