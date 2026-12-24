@@ -1,6 +1,21 @@
 # Feedback
-Report a problem with Oculus Desktop: pick a component and Feedback opens a pre-filled issue on the
-[Oculus Desktop issue tracker](https://github.com/oculus-desktop/os-image/issues).
+Report a problem with Oculus Desktop: pick an app or component, say what happened, check the report and post it.
+Reports are filed with the GitHub CLI (`gh`), from your own account, on the
+[Oculus Desktop issue tracker](https://github.com/oculus-desktop/os-image/issues). Nothing is posted until you press Post.
+
+The Apps list holds every installed app that Oculus writes or forks, and every default-installed one. An app needs a
+`bugtracker` URL in its metainfo to be listed.
+
+## AI investigation
+
+With AI turned on, an AI can look into the fault first: it reads logs and crash reports, asks what only you know and
+writes the report for you to edit. It can be Claude Code or Codex if you use them, a model on this PC or on a paired
+computer, or a cloud model you set up. AI-assisted reports always go to the Oculus tracker, naming the app's own
+tracker so they can be passed on.
+
+What reaches a model is stripped of names, addresses, IDs and keys, and so is the finished report. Coding agents are
+run read-only (`--check-command` vets each shell command), but they read unscrubbed files and send what they read to
+their provider; Feedback says so before starting one.
 
 Based on upstream work by elementary, Inc. ([elementary/feedback](https://github.com/elementary/feedback)).
 
@@ -11,6 +26,9 @@ You'll need the following dependencies:
 * libgranite-9-dev
 * libgtk-4-dev (>=4.10)
 * libadwaita-1-dev (>=1.4.0)
+* libjson-glib-dev
+* libsoup-3.0-dev
+* marble-9 and marble-core-1 (oculus-marble >= 1.5)
 * meson
 * valac
 
