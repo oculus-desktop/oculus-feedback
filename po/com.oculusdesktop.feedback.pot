@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.oculusdesktop.feedback\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:13-0500\n"
+"POT-Creation-Date: 2026-12-24 15:28-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,12 +22,12 @@ msgstr ""
 msgid "Could not make a folder in %s."
 msgstr ""
 
-#: src/AgentInvestigator.vala:201
+#: src/AgentInvestigator.vala:208
 #, c-format
 msgid "%s did not write a report."
 msgstr ""
 
-#: src/AgentInvestigator.vala:245
+#: src/AgentInvestigator.vala:256
 #, c-format
 msgid "%s stopped without an answer."
 msgstr ""
@@ -120,40 +120,50 @@ msgstr ""
 msgid "Asking you a question"
 msgstr ""
 
-#: src/ModelInvestigator.vala:144
+#: src/ModelInvestigator.vala:150
 msgid "Looking at this computer"
 msgstr ""
 
-#: src/ModelInvestigator.vala:147
+#: src/ModelInvestigator.vala:153
 msgid "Looking at the app"
 msgstr ""
 
-#: src/ModelInvestigator.vala:152
+#: src/ModelInvestigator.vala:158
 msgid "Reading the log"
 msgstr ""
 
-#: src/ModelInvestigator.vala:152
+#: src/ModelInvestigator.vala:158
 #, c-format
 msgid "Reading the log for %s"
 msgstr ""
 
-#: src/ModelInvestigator.vala:155
+#: src/ModelInvestigator.vala:161
 msgid "Looking for crashes"
 msgstr ""
 
-#: src/ModelInvestigator.vala:158
+#: src/ModelInvestigator.vala:164
 msgid "Reading a crash"
 msgstr ""
 
-#: src/ModelInvestigator.vala:173
+#: src/ModelInvestigator.vala:168
+#, c-format
+msgid "Searching the source for %s"
+msgstr ""
+
+#: src/ModelInvestigator.vala:171
+#, c-format
+msgid "Reading %s"
+msgstr ""
+
+#: src/ModelInvestigator.vala:187
 msgid "Collecting logs"
 msgstr ""
 
-#: src/ModelInvestigator.vala:200
+#: src/ModelInvestigator.vala:218
 msgid "Thinking"
 msgstr ""
 
-#: src/ModelInvestigator.vala:223
+#: src/ModelInvestigator.vala:241
 msgid "The model did not write a report."
 msgstr ""
 
@@ -171,7 +181,7 @@ msgstr ""
 msgid "Copy this code, then enter it on the GitHub page."
 msgstr ""
 
-#: src/ReportFlow.vala:162 src/ReportFlow.vala:235 src/ReportFlow.vala:614
+#: src/ReportFlow.vala:162 src/ReportFlow.vala:235 src/ReportFlow.vala:627
 msgid "Back"
 msgstr ""
 
@@ -312,41 +322,46 @@ msgid ""
 "what it reads."
 msgstr ""
 
-#: src/ReportFlow.vala:571
+#: src/ReportFlow.vala:575
+#, c-format
+msgid "Getting the source of %s from GitHub"
+msgstr ""
+
+#: src/ReportFlow.vala:578
 #, c-format
 msgid "Starting %s"
 msgstr ""
 
-#: src/ReportFlow.vala:589
+#: src/ReportFlow.vala:602
 #, c-format
 msgid "The investigation failed: %s"
 msgstr ""
 
-#: src/ReportFlow.vala:600
+#: src/ReportFlow.vala:613
 msgid "Check the report"
 msgstr ""
 
-#: src/ReportFlow.vala:601
+#: src/ReportFlow.vala:614
 msgid "It will be public on GitHub. Edit anything you would not share."
 msgstr ""
 
-#: src/ReportFlow.vala:606
+#: src/ReportFlow.vala:619
 msgid "Report"
 msgstr ""
 
-#: src/ReportFlow.vala:616
+#: src/ReportFlow.vala:629
 msgid "Post Report"
 msgstr ""
 
-#: src/ReportFlow.vala:633
+#: src/ReportFlow.vala:646
 #, c-format
 msgid "It was not posted: %s"
 msgstr ""
 
-#: src/ReportFlow.vala:640
+#: src/ReportFlow.vala:653
 msgid "Thank you. Your report is filed."
 msgstr ""
 
-#: src/ReportFlow.vala:642
+#: src/ReportFlow.vala:655
 msgid "Close"
 msgstr ""

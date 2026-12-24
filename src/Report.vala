@@ -32,7 +32,10 @@ public class Feedback.Report : Object {
     public string cause { get; set; default = ""; }
     public string evidence { get; set; default = ""; }
     public string logs { get; set; default = ""; }
-    // Which engine investigated, "" when none did
+    // Markdown lists of places in the source: from the stack, and as suspected by the investigation
+    public string stack_code { get; set; default = ""; }
+    public string suspected_code { get; set; default = ""; }
+    // The model or coding agent that investigated and where it ran, "" when none did
     public string investigator { get; set; default = ""; }
     public string title { get; set; default = ""; }
 
@@ -85,7 +88,7 @@ public class Feedback.Report : Object {
             happened += "\n\n**Expected:** " + expected.strip ();
         }
         if (steps.strip () != "") {
-            happened += "\n\n**Steps to reproduce:**\n" + steps.strip ();
+            happened += "\n\n**Steps to reproduce:**\n" + numbered (steps);
         }
         section (head, "What happened?", happened);
 
@@ -97,9 +100,19 @@ public class Feedback.Report : Object {
             if (evidence.strip () != "") {
                 found.append ("**Evidence:**\n" + evidence.strip () + "\n\n");
             }
-            found.append ("*Investigated with %s and reviewed by the reporter. It may be wrong.*".printf (investigator));
+            found.append ("*Written by AI and reviewed by the reporter. It may be wrong.*");
             section (head, "Investigation", found.str);
+            section (head, "Investigated with", investigator);
         }
+
+        var code = new StringBuilder ();
+        if (suspected_code.strip () != "") {
+            code.append ("**Suspected by the investigation:**\n" + suspected_code.strip () + "\n\n");
+        }
+        if (stack_code.strip () != "") {
+            code.append ("**Functions in the crash's stack:**\n" + stack_code.strip ());
+        }
+        section (head, "Suspected code", code.str);
 
         if (logs.strip () == "") {
             return head.str;
@@ -118,6 +131,24 @@ public class Feedback.Report : Object {
 
         section (head, "Relevant logs", fenced (text));
         return head.str;
+    }
+
+    // Steps given one to a line without numbers get them; anything already set out as a list is left as it is
+    public static string numbered (string steps) {
+        var lines = steps.strip ().split ("\n");
+        if (lines.length < 2 || Regex.match_simple ("^\\s*([0-9]+[.)]|[-*]) ", lines[0])) {
+            return steps.strip ();
+        }
+
+        var text = new StringBuilder ();
+        var number = 0;
+        foreach (unowned var line in lines) {
+            if (line.strip () != "") {
+                text.append ("%d. %s\n".printf (++number, line.strip ()));
+            }
+        }
+
+        return text.str.strip ();
     }
 
     private static string fenced (string text) {

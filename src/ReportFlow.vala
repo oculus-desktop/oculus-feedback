@@ -571,6 +571,10 @@ public class Feedback.ReportFlow : Gtk.Box {
         };
 
         try {
+            if (SourceTree.repository_of (component.id) != "") {
+                add_step (_("Getting the source of %s from GitHub").printf (component.name));
+                brief.source = yield SourceTree.fetch (component.id, version);
+            }
             add_step (_("Starting %s").printf (engine.title));
             var reply = yield investigator.investigate (brief, run);
             run.set_error_if_cancelled ();
@@ -582,6 +586,11 @@ public class Feedback.ReportFlow : Gtk.Box {
             report.cause = reply.cause;
             report.evidence = reply.evidence;
             report.logs = reply.logs;
+            if (brief.source != null) {
+                report.suspected_code = brief.source.cite (reply.code);
+                var crash = yield Diagnostics.last_crash (component.id, 8000);
+                report.stack_code = brief.source.describe (yield brief.source.locate (crash));
+            }
             report.investigator = investigator.label;
             // "Other" says less than what the component already tells
             if (reply.area in Report.AREAS && reply.area != "Other") {

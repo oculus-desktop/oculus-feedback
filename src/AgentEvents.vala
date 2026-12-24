@@ -9,6 +9,7 @@ namespace Feedback.AgentEvents {
         // What to show as progress
         public string progress = "";
         public string session_id = "";
+        public string model = "";
         // The closing words, or the structured output as JSON text
         public string answer = "";
         public string error = "";
@@ -28,6 +29,7 @@ namespace Feedback.AgentEvents {
                     break;
                 }
                 var message = object.get_object_member ("message");
+                event.model = text (message, "model");
                 if (!message.has_member ("content")) {
                     break;
                 }

@@ -19,6 +19,7 @@ src/Report.vala
 src/Routing.vala
 src/Run.vala
 src/Scrubber.vala
+src/SourceTree.vala
 src/SystemInfo.vala
 src/Widgets/CategoryRow.vala
 src/Widgets/RepoRow.vala

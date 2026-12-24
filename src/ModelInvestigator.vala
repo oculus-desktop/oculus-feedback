@@ -23,7 +23,7 @@ public class Feedback.ModelInvestigator : Investigator {
     private int questions;
 
     public ModelInvestigator (Marble.ModelsClient client, Marble.ChatModel model, Scrubber scrubber, string label) {
-        Object (client: client, model: model, scrubber: scrubber, label: label);
+        Object (client: client, model: model, scrubber: scrubber, label: ran_on (model.name, model.id, model.origin));
     }
 
     private class Ask : Marble.Tool {
@@ -133,6 +133,12 @@ public class Feedback.ModelInvestigator : Investigator {
                     return "pid must be the number from list_crashes.";
                 }
                 return yield CrashRecord.collect (pid, CRASH_MAX);
+            case "search_code":
+                return yield brief.source.search (args.get_string_member_with_default ("text", ""));
+            case "read_code":
+                var line = args.has_member ("line") && args.get_member ("line").get_value_type () == typeof (int64)
+                    ? (int) args.get_int_member ("line") : int.parse (args.get_string_member_with_default ("line", "1"));
+                return brief.source.read (args.get_string_member_with_default ("path", ""), line - 5, 40);
             default:
                 return "";
         }
@@ -156,6 +162,14 @@ public class Feedback.ModelInvestigator : Investigator {
         registry.add (new Read (this, "backtrace", "crash_backtrace", "All that was recorded about one crash: error messages, stacks, library versions and settings.",
             """{"type":"object","properties":{"pid":{"type":"string"}},"required":["pid"]}""",
             (args) => _("Reading a crash")));
+        if (brief.source != null) {
+            registry.add (new Read (this, "search_code", "search_code", "Lines of the component's source holding a text, with file and line.",
+                """{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}""",
+                (args) => _("Searching the source for %s").printf (args.get_string_member_with_default ("text", ""))));
+            registry.add (new Read (this, "read_code", "read_code", "Numbered lines of a file of the component's source, around a line.",
+                """{"type":"object","properties":{"path":{"type":"string"},"line":{"type":"integer"}},"required":["path"]}""",
+                (args) => _("Reading %s").printf (args.get_string_member_with_default ("path", ""))));
+        }
         var ask = (Ask) Object.new (typeof (Ask), name: "ask_user",
             description: "Ask the person reporting the fault one question and wait for the answer. Ask only what you cannot find out yourself and they have not already said; three questions at most.",
             schema: """{"type":"object","properties":{"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}}},"required":["question"]}""",
@@ -176,6 +190,10 @@ public class Feedback.ModelInvestigator : Investigator {
         var bundle = "Recent log lines that name it:\n%s\n\nLast crash:\n%s".printf (
             lines != "" ? lines : "none", crash != "" ? crash : "none"
         );
+        var notes = yield source_notes (brief, crash);
+        if (notes != "") {
+            bundle += "\n\n" + notes;
+        }
         var question = scrubber.scrub (brief.description ());
         var visible = scrubber.scrub (bundle);
 

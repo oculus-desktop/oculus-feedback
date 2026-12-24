@@ -46,6 +46,7 @@ executable(
     'src/Routing.vala',
     'src/Run.vala',
     'src/Scrubber.vala',
+    'src/SourceTree.vala',
     'src/SystemInfo.vala',
     config_file,
     dependencies: [

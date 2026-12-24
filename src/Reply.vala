@@ -9,7 +9,7 @@
  */
 public class Feedback.Reply : Object {
     // Every property required and none extra: Codex accepts only strict schemas
-    public const string SCHEMA = """{"type":"object","additionalProperties":false,"required":["type","question","options","title","what_happened","steps","cause","evidence","logs","area"],"properties":{"type":{"type":"string","enum":["question","report"]},"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}},"title":{"type":"string"},"what_happened":{"type":"string"},"steps":{"type":"string"},"cause":{"type":"string"},"evidence":{"type":"string"},"logs":{"type":"string"},"area":{"type":"string"}}}""";
+    public const string SCHEMA = """{"type":"object","additionalProperties":false,"required":["type","question","options","title","what_happened","steps","cause","evidence","logs","code","area"],"properties":{"type":{"type":"string","enum":["question","report"]},"question":{"type":"string"},"options":{"type":"array","items":{"type":"string"}},"title":{"type":"string"},"what_happened":{"type":"string"},"steps":{"type":"string"},"cause":{"type":"string"},"evidence":{"type":"string"},"logs":{"type":"string"},"code":{"type":"string"},"area":{"type":"string"}}}""";
 
     public bool is_question { get; set; }
     public string question { get; set; default = ""; }
@@ -20,6 +20,7 @@ public class Feedback.Reply : Object {
     public string cause { get; set; default = ""; }
     public string evidence { get; set; default = ""; }
     public string logs { get; set; default = ""; }
+    public string code { get; set; default = ""; }
     public string area { get; set; default = ""; }
 
     /** The reply in `text`, which may have words or a code fence around the JSON; null when there is none */
@@ -50,6 +51,7 @@ public class Feedback.Reply : Object {
             cause = member (object, "cause"),
             evidence = member (object, "evidence"),
             logs = member (object, "logs"),
+            code = member (object, "code"),
             area = member (object, "area")
         };
         var options = new string[0];

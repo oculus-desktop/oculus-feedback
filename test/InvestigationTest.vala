@@ -126,7 +126,45 @@ private void test_what_is_known () {
         == "#0  0x1 abort\n    /s/a.c:3\n");
 }
 
+private void test_source () {
+    assert (Feedback.SourceTree.repository_of ("com.oculusdesktop.Drift") == "oculus-drift");
+    assert (Feedback.SourceTree.repository_of ("org.gnome.Papers") == "");
+    assert (Feedback.SourceTree.tag_of ("oculus-files-27.0-13.fc45") == "27.0-13");
+
+    try {
+        var folder = DirUtils.make_tmp ("source-XXXXXX");
+        DirUtils.create (Path.build_filename (folder, "src"), 0700);
+        var file = Path.build_filename (folder, "src", "A.vala");
+        FileUtils.set_contents (file, "class A {\n    settings = new Settings (id);\n}\n");
+        FileUtils.symlink ("/etc/hostname", Path.build_filename (folder, "src", "B.vala"));
+        var source = new Feedback.SourceTree ("oculus-a", folder, "abc");
+
+        var cited = source.cite ("src/A.vala:2 no schema\nsrc/A.vala:99 made up\nsrc/Nope.vala:1 made up\n"
+            + "../../etc/passwd.txt:1 outside\nsrc/B.vala:1 a link out");
+        assert (cited == "- [`src/A.vala:2`](https://github.com/oculus-desktop/oculus-a/blob/abc/src/A.vala#L2): "
+            + "`settings = new Settings (id);` — no schema\n");
+        assert (!source.cite ("src/A.vala:2 settings = new Settings (id);").contains ("—"));
+
+        FileUtils.unlink (Path.build_filename (folder, "src", "B.vala"));
+        FileUtils.unlink (file);
+        DirUtils.remove (Path.build_filename (folder, "src"));
+        DirUtils.remove (folder);
+    } catch (Error e) {
+        assert_not_reached ();
+    }
+}
+
+private void test_who_investigated () {
+    assert (Feedback.Investigator.ran_on ("Qwen3.5 9B", "qwen3.5-9b", "local") == "Qwen3.5 9B (`qwen3.5-9b`), run on this computer");
+    var paired = Feedback.Investigator.ran_on ("Qwen4", "shed:qwen4", "paired:Sam's PC");
+    assert (paired == "Qwen4 (`qwen4`), run on a paired computer");
+    var claude = Feedback.AgentEvents.claude ("{\"type\":\"assistant\",\"message\":{\"model\":\"claude-x\",\"content\":[]}}");
+    assert (claude.model == "claude-x");
+}
+
 public int main (string[] args) {
+    Test.add_func ("/report/who", test_who_investigated);
+    Test.add_func ("/source/cite", test_source);
     Test.add_func ("/crash/known", test_what_is_known);
     Test.add_func ("/crash/record", test_crash_record);
     Test.init (ref args);
