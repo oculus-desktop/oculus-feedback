@@ -72,7 +72,49 @@ private void test_log_lines () {
     assert (Feedback.Diagnostics.clip_line (string.nfill (5000, 'a')).length < 400);
 }
 
+private void test_crash_record () {
+    var found = new GenericArray<string> ();
+    var run = new StringBuilder ();
+    var core = "\x01MR(app:12): GLib-GIO-ERR\x01\x01MRtop.App:12): GLib-GIO-ERROR **: 08:59:09.3: Settings schema 'x' is not installed\x01"
+        + "(com.example.App:12): GLib-GIO-ERROR **: 08:59:09.3: Settings schema 'x' is not installed\x01%s:%d: assertion failed: %s\x01"
+        + "thread 'main' pani";
+    // Cut in the middle of a message, as two reads would
+    Feedback.CrashRecord.scan (core.data, run, found);
+    Feedback.CrashRecord.scan ("cked at src/main.rs:4: no\x01".data, run, found);
+    assert (found.length == 2);
+    assert (found[0].has_prefix ("(com.example.App:12): GLib-GIO-ERROR"));
+    assert (found[1] == "thread 'main' panicked at src/main.rs:4: no");
+
+    var entry = new Json.Object ();
+    entry.set_string_member ("COREDUMP_SIGNAL_NAME", "SIGABRT");
+    entry.set_string_member ("COREDUMP_EXE", "/usr/bin/app");
+    entry.set_string_member ("COREDUMP_TID", "7");
+    entry.set_string_member ("COREDUMP_ENVIRON", "API_TOKEN=secret\nG_DEBUG=fatal-warnings\nHOME=/home/sam");
+    entry.set_string_member ("COREDUMP_PACKAGE_JSON",
+        """{"libc.so.6":{"name":"glibc","version":"2.42"},"libother.so":{"name":"other","version":"1"}}""");
+    entry.set_string_member ("COREDUMP_PROC_MAPS",
+        "1-2 r-xp 0 0:1 1 /usr/lib64/libc.so.6\n2-3 r-xp 0 0:1 2 /opt/hook/libhook.so\n3-4 r--p 0 0:1 3 /home/sam/letter.txt");
+    entry.set_string_member ("COREDUMP_OPEN_FDS", "0:/dev/null\npos:\t0\n\n1:/home/sam/letter.txt\npos:\t0");
+    entry.set_string_member ("MESSAGE", "Process 7 dumped core.\n\nModule libc.so.6 from rpm glibc\n"
+        + "Stack trace of thread 9:\n#0  poll (libc.so.6 + 0x1)\nStack trace of thread 7:\n#0  abort (libc.so.6 + 0x2)");
+    var text = Feedback.CrashRecord.format (entry, { "gave up" }, "last words", "", 3);
+    assert (text.contains ("crashed 3 times"));
+    assert (text.contains ("gave up") && text.contains ("last words"));
+    assert (text.index_of ("abort (libc") < text.index_of ("poll (libc"));
+    assert (text.contains ("libc.so.6: glibc 2.42") && !text.contains ("other 1"));
+    assert (text.contains ("G_DEBUG=fatal-warnings") && !text.contains ("secret"));
+    assert (text.contains ("/opt/hook/libhook.so") && text.contains ("Open files: 2"));
+    assert (!text.contains ("letter.txt"));
+
+    // A sandboxed program's threads are numbered from 1, and its stacks name whole paths
+    entry.set_string_member ("MESSAGE", "Stack trace of thread 2:\n#0  n/a (/usr/lib64/libc.so.6 + 0x2)\n"
+        + "Stack trace of thread 5:\n#0  poll (libc.so.6 + 0x1)");
+    text = Feedback.CrashRecord.format (entry, {}, "", "", 1);
+    assert (text.contains ("crashed:\n#0  n/a") && text.contains ("libc.so.6: glibc 2.42"));
+}
+
 public int main (string[] args) {
+    Test.add_func ("/crash/record", test_crash_record);
     Test.init (ref args);
     Test.add_func ("/logs/lines", test_log_lines);
     Test.add_func ("/models/choice", test_model_choice);

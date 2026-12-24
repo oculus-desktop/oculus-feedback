@@ -32,6 +32,7 @@ executable(
     'src/AppList.vala',
     'src/CommandCheck.vala',
     'src/Component.vala',
+    'src/CrashRecord.vala',
     'src/Diagnostics.vala',
     'src/Engines.vala',
     'src/GitHub.vala',

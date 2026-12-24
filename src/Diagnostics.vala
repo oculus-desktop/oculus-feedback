@@ -119,30 +119,6 @@ namespace Feedback.Diagnostics {
             return "";
         }
 
-        return yield backtrace (pid, max);
-    }
-
-    /** `coredumpctl info`, without the list of loaded libraries that would fill the room before the stack */
-    public async string backtrace (string pid, int max) {
-        var info = yield Run.command ({ "coredumpctl", "info", "--no-pager", pid });
-        var kept = new StringBuilder ();
-        foreach (unowned var line in info.output.split ("\n")) {
-            var trimmed = line.strip ();
-            if (!trimmed.has_prefix ("Module ") && !trimmed.has_prefix ("Machine ID:") && !trimmed.has_prefix ("Hostname:")) {
-                kept.append (line).append_c ('\n');
-            }
-        }
-
-        var text = kept.str.strip ();
-        if (text.length <= max) {
-            return text;
-        }
-
-        // The top of a stack says the most
-        var cut = max;
-        while (cut > 0 && (text[cut] & 0xC0) == 0x80) {
-            cut--;
-        }
-        return text.substring (0, cut) + "\n[rest left out]";
+        return yield CrashRecord.collect (pid, max);
     }
 }

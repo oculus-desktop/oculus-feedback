@@ -10,6 +10,7 @@
 public class Feedback.ModelInvestigator : Investigator {
     // Room is short: a local model may have 16k tokens for everything
     private const int OUTPUT_MAX = 4000;
+    private const int CRASH_MAX = 8000;
     // A small model asks what it was already told, so the person is not asked more than this
     private const int QUESTIONS_MAX = 3;
 
@@ -131,7 +132,7 @@ public class Feedback.ModelInvestigator : Investigator {
                 if (!Regex.match_simple ("^[0-9]+$", pid)) {
                     return "pid must be the number from list_crashes.";
                 }
-                return yield Diagnostics.backtrace (pid, OUTPUT_MAX + 2000);
+                return yield CrashRecord.collect (pid, CRASH_MAX);
             default:
                 return "";
         }
@@ -152,7 +153,7 @@ public class Feedback.ModelInvestigator : Investigator {
             }));
         registry.add (new Read (this, "crashes", "list_crashes", "Programs that crashed in the last week, with their pid.",
             """{"type":"object","properties":{}}""", (args) => _("Looking for crashes")));
-        registry.add (new Read (this, "backtrace", "crash_backtrace", "The stack trace of one crash.",
+        registry.add (new Read (this, "backtrace", "crash_backtrace", "All that was recorded about one crash: error messages, stacks, library versions and settings.",
             """{"type":"object","properties":{"pid":{"type":"string"}},"required":["pid"]}""",
             (args) => _("Reading a crash")));
         var ask = (Ask) Object.new (typeof (Ask), name: "ask_user",
@@ -171,7 +172,7 @@ public class Feedback.ModelInvestigator : Investigator {
 
         progress (_("Collecting logs"));
         var lines = yield Diagnostics.logs (brief.component_id, OUTPUT_MAX);
-        var crash = yield Diagnostics.last_crash (brief.component_id, OUTPUT_MAX);
+        var crash = yield Diagnostics.last_crash (brief.component_id, CRASH_MAX);
         var bundle = "Recent log lines that name it:\n%s\n\nLast crash:\n%s".printf (
             lines != "" ? lines : "none", crash != "" ? crash : "none"
         );

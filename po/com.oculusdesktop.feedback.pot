@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: com.oculusdesktop.feedback\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 15:00-0500\n"
+"POT-Creation-Date: 2026-12-24 15:13-0500\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -22,12 +22,12 @@ msgstr ""
 msgid "Could not make a folder in %s."
 msgstr ""
 
-#: src/AgentInvestigator.vala:195
+#: src/AgentInvestigator.vala:201
 #, c-format
 msgid "%s did not write a report."
 msgstr ""
 
-#: src/AgentInvestigator.vala:239
+#: src/AgentInvestigator.vala:245
 #, c-format
 msgid "%s stopped without an answer."
 msgstr ""
@@ -116,44 +116,44 @@ msgstr ""
 msgid "Search Results"
 msgstr ""
 
-#: src/ModelInvestigator.vala:44
+#: src/ModelInvestigator.vala:45
 msgid "Asking you a question"
 msgstr ""
 
-#: src/ModelInvestigator.vala:143
+#: src/ModelInvestigator.vala:144
 msgid "Looking at this computer"
 msgstr ""
 
-#: src/ModelInvestigator.vala:146
+#: src/ModelInvestigator.vala:147
 msgid "Looking at the app"
 msgstr ""
 
-#: src/ModelInvestigator.vala:151
+#: src/ModelInvestigator.vala:152
 msgid "Reading the log"
 msgstr ""
 
-#: src/ModelInvestigator.vala:151
+#: src/ModelInvestigator.vala:152
 #, c-format
 msgid "Reading the log for %s"
 msgstr ""
 
-#: src/ModelInvestigator.vala:154
+#: src/ModelInvestigator.vala:155
 msgid "Looking for crashes"
 msgstr ""
 
-#: src/ModelInvestigator.vala:157
+#: src/ModelInvestigator.vala:158
 msgid "Reading a crash"
 msgstr ""
 
-#: src/ModelInvestigator.vala:172
+#: src/ModelInvestigator.vala:173
 msgid "Collecting logs"
 msgstr ""
 
-#: src/ModelInvestigator.vala:199
+#: src/ModelInvestigator.vala:200
 msgid "Thinking"
 msgstr ""
 
-#: src/ModelInvestigator.vala:222
+#: src/ModelInvestigator.vala:223
 msgid "The model did not write a report."
 msgstr ""
 
