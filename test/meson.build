@@ -49,3 +49,15 @@ draft_test = executable(
 )
 
 test('Drafts from coding agents', draft_test)
+
+github_test = executable(
+    'GitHubTest',
+    'GitHubTest.vala',
+    meson.project_source_root() / 'src' / 'GitHub.vala',
+    meson.project_source_root() / 'src' / 'Routing.vala',
+    meson.project_source_root() / 'src' / 'Run.vala',
+    dependencies: [dependency('glib-2.0'), dependency('gio-2.0')],
+    build_by_default: false
+)
+
+test('Filing through the GitHub CLI', github_test)
