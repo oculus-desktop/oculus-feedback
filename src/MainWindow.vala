@@ -14,6 +14,7 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
     // Every app found, and a crash to open once they are
     private GenericArray<Component>? installed = null;
     private string crash_waiting = "";
+    private Draft? draft_waiting = null;
 
     public MainWindow (Gtk.Application application) {
         Object (
@@ -115,6 +116,10 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
                 if (crash_waiting != "") {
                     open_crash.begin (crash_waiting);
                     crash_waiting = "";
+                }
+                if (draft_waiting != null) {
+                    open_draft.begin (draft_waiting);
+                    draft_waiting = null;
                 }
                 foreach (var app in apps.data) {
                     // Without a tracker there is nowhere to send a report
@@ -313,6 +318,64 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
         }
     }
 
+    /** Opens the review page on a report a coding agent prepared */
+    public void report_draft (Draft draft) {
+        if (installed == null) {
+            draft_waiting = draft;
+        } else {
+            open_draft.begin (draft);
+        }
+    }
+
+    private async void open_draft (Draft draft) {
+        var component = yield component_of (draft.component_id);
+        // A report already being written is not thrown away
+        if (window_stack.visible_child != components_box) {
+            return;
+        }
+
+        if (component == null) {
+            var dialog = new Granite.MessageDialog.with_image_from_icon_name (
+                _("This report cannot be filed here"),
+                _("Feedback found nothing called %s among what came with Oculus Desktop. If you added it yourself, report it to the people who make it.").printf (draft.component_id),
+                "dialog-information", Gtk.ButtonsType.CLOSE
+            ) { transient_for = this, modal = true };
+            dialog.response.connect (() => dialog.destroy ());
+            dialog.present ();
+            return;
+        }
+
+        show_flow (new ReportFlow (component, "", draft));
+    }
+
+    // A listed app, or else anything the OS image or the Oculus app source holds
+    private async Component? component_of (string id) {
+        foreach (var app in installed.data) {
+            if (app.id == id && app.bugtracker != null) {
+                return app;
+            }
+        }
+
+        var package = yield Run.command ({ "rpm", "-q", id });
+        var flatpak = false;
+        if (!package.ok) {
+            var origin = yield Run.command ({ "flatpak", "info", "--show-origin", id });
+            if (!origin.ok || origin.output.strip () != AppList.OCULUS_REMOTE) {
+                return null;
+            }
+
+            flatpak = true;
+        }
+
+        return new Component () {
+            id = id,
+            name = id,
+            category = SYSTEM,
+            flatpak = flatpak,
+            bugtracker = Routing.CENTRAL_URL
+        };
+    }
+
     private void append_row (Component component) {
         listbox.append (new RepoRow (component));
     }
@@ -351,7 +414,10 @@ public class Feedback.MainWindow : Gtk.ApplicationWindow {
             return;
         }
 
-        var flow = new ReportFlow (component, crash_pid);
+        show_flow (new ReportFlow (component, crash_pid));
+    }
+
+    private void show_flow (ReportFlow flow) {
         flow.add_css_class ("dialog-content-area");
         flow.back.connect (() => {
             window_stack.visible_child = components_box;

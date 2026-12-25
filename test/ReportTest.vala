@@ -61,6 +61,7 @@ void test_scrubber () {
     expect_scrubbed ("open /var/home/alexa/Documents/a", "alexa");
     assert (new Feedback.Scrubber ("al", "Al Example", "workshop", "/home/al").scrub ("/var/home/al/x /home/al/y") == "~/x ~/y");
     assert (new Feedback.Scrubber ("al", "Al Example", "workshop", "/home/al").scrub ("user@1000.service") == "user@1000.service");
+    assert (new Feedback.Scrubber ("al", "Al Example", "oculus", "/home/al").scrub ("oculus-gala on Oculus Desktop") == "oculus-gala on Oculus Desktop");
     expect_scrubbed ("open /home/bob/x", "bob");
     expect_scrubbed ("user alexa logged in on workshop", "alexa");
     expect_scrubbed ("user alexa logged in on workshop", "workshop");

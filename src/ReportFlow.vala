@@ -48,8 +48,42 @@ public class Feedback.ReportFlow : Gtk.Box {
     // The process of the crash being reported, "" when the person picked the component themselves
     public string crash_pid { get; construct; }
 
-    public ReportFlow (Component component, string crash_pid = "") {
+    // A report a coding agent prepared, shown for review as soon as the person is signed in
+    private Draft? draft;
+
+    public ReportFlow (Component component, string crash_pid = "", Draft? draft = null) {
         Object (component: component, crash_pid: crash_pid, orientation: Gtk.Orientation.VERTICAL, spacing: 12);
+        this.draft = draft;
+        // start() has already run; with a draft it goes on to the review page from here
+        if (draft != null) {
+            review_draft.begin ();
+        }
+    }
+
+    private async void review_draft () {
+        if (!yield GitHub.signed_in ()) {
+            return;
+        }
+
+        stack.visible_child_name = "loading";
+        var report = yield new_report ();
+        var reply = draft.reply;
+        report.title = reply.title;
+        report.what_happened = reply.what_happened;
+        report.expected = draft.expected;
+        report.steps = reply.steps;
+        report.cause = reply.cause;
+        report.evidence = reply.evidence;
+        report.logs = reply.logs;
+        report.investigator = draft.written_by;
+        if (reply.area in Report.AREAS && reply.area != "Other") {
+            report.area = reply.area;
+        }
+
+        // For the Back button
+        happened_view.buffer.text = reply.what_happened;
+        expected_view.buffer.text = draft.expected;
+        review (report);
     }
 
     construct {
@@ -78,7 +112,10 @@ public class Feedback.ReportFlow : Gtk.Box {
             return;
         }
 
-        stack.visible_child_name = "describe";
+        // With a draft, review_draft chooses the page
+        if (draft == null) {
+            stack.visible_child_name = "describe";
+        }
         if (crash_pid != "" && text_of (happened_view) == "") {
             // For them to add to: what they were doing is what only they know
             happened_view.buffer.text = _("%s closed unexpectedly.").printf (component.name) + "\n";
@@ -190,6 +227,9 @@ public class Feedback.ReportFlow : Gtk.Box {
                 try {
                     if (GitHub.sign_in.end (res)) {
                         start.begin ();
+                        if (draft != null) {
+                            review_draft.begin ();
+                        }
                         return;
                     }
                 } catch (Error e) {

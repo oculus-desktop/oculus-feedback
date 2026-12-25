@@ -16,6 +16,7 @@ namespace Feedback.InstalledApps {
         }
 
         var preinstalled = AppList.parse_preinstall (text);
+        var from_oculus = AppList.parse_origins (flatpak_origins ());
         var found = new HashTable<string, Component> (str_hash, str_equal);
 
         foreach (var info in AppInfo.get_all ()) {
@@ -32,7 +33,7 @@ namespace Feedback.InstalledApps {
                 app_id = desktop.get_string ("X-Flatpak") ?? base_name;
             }
 
-            if (!AppList.should_list (app_id, origin, info.should_show (), preinstalled)) {
+            if (!AppList.should_list (app_id, origin, info.should_show (), preinstalled, from_oculus)) {
                 continue;
             }
 
@@ -53,11 +54,27 @@ namespace Feedback.InstalledApps {
                     ? exported_bugtracker (desktop.filename, app_id)
                     : pool_bugtracker (pool, desktop_id, base_name)
             };
+            // An app we ship that names no tracker is still ours to hear about
+            if (found[app_id].bugtracker == null && from_oculus.contains (app_id)) {
+                found[app_id].bugtracker = Routing.CENTRAL_URL;
+            }
         }
 
         var result = new GenericArray<Component> ();
         found.foreach ((id, component) => result.add (component));
         return result;
+    }
+
+    private string flatpak_origins () {
+        try {
+            string output;
+            Process.spawn_sync (null, { "flatpak", "list", "--app", "--columns=application,origin" }, null,
+                SpawnFlags.SEARCH_PATH | SpawnFlags.STDERR_TO_DEV_NULL, null, out output);
+            return output;
+        } catch (SpawnError e) {
+            warning ("%s", e.message);
+            return "";
+        }
     }
 
     // The pool does not see the Flatpak apps of an OCI remote, so their exported metadata is read instead

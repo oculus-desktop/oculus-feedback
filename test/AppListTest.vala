@@ -9,6 +9,10 @@ GenericSet<string> preinstalled () {
     return parse_preinstall ("# defaults\n\norg.gnome.Papers\ncom.oculusdesktop.web\n");
 }
 
+GenericSet<string> from_oculus () {
+    return parse_origins ("com.valvesoftware.Steam\toculus\norg.xodusgaming.nexus\tflathub\n");
+}
+
 void test_preinstall_list () {
     var apps = preinstalled ();
     assert_true (apps.contains ("org.gnome.Papers"));
@@ -24,18 +28,19 @@ void test_sources () {
 }
 
 void test_flatpak_apps () {
-    assert_true (should_list ("com.oculusdesktop.quill", Origin.FLATPAK, true, preinstalled ()));
+    assert_true (should_list ("com.oculusdesktop.quill", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
     // Captive Network Assistant is hidden from the launcher
-    assert_true (should_list ("com.oculusdesktop.capnet-assist", Origin.FLATPAK, false, preinstalled ()));
-    assert_true (should_list ("org.gnome.Papers", Origin.FLATPAK, true, preinstalled ()));
-    assert_false (should_list ("com.valvesoftware.Steam", Origin.FLATPAK, true, preinstalled ()));
-    assert_false (should_list ("org.xodusgaming.nexus", Origin.FLATPAK, true, preinstalled ()));
+    assert_true (should_list ("com.oculusdesktop.capnet-assist", Origin.FLATPAK, false, preinstalled (), from_oculus ()));
+    assert_true (should_list ("org.gnome.Papers", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
+    // From the Oculus source, so ours to fix
+    assert_true (should_list ("com.valvesoftware.Steam", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
+    assert_false (should_list ("org.xodusgaming.nexus", Origin.FLATPAK, true, preinstalled (), from_oculus ()));
 }
 
 void test_image_and_user_apps () {
-    assert_true (should_list ("htop", Origin.IMAGE, true, preinstalled ()));
-    assert_false (should_list ("some-helper", Origin.IMAGE, false, preinstalled ()));
-    assert_false (should_list ("com.oculusdesktop.web.WebApp_1", Origin.OTHER, true, preinstalled ()));
+    assert_true (should_list ("htop", Origin.IMAGE, true, preinstalled (), from_oculus ()));
+    assert_false (should_list ("some-helper", Origin.IMAGE, false, preinstalled (), from_oculus ()));
+    assert_false (should_list ("com.oculusdesktop.web.WebApp_1", Origin.OTHER, true, preinstalled (), from_oculus ()));
 }
 
 private void test_crashed () {

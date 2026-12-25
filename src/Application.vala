@@ -77,12 +77,40 @@ public class Feedback.Application : Gtk.Application {
 
     protected override int command_line (ApplicationCommandLine line) {
         var args = line.get_arguments ();
+        Draft? draft = null;
+        if (args.length > 2 && args[1] == "--draft") {
+            draft = read_draft (line.create_file_for_arg (args[2]));
+            if (draft == null) {
+                line.printerr ("%s is not a report draft: it needs \"component\" and \"what_happened\".\n", args[2]);
+                return 1;
+            }
+        }
+
         activate ();
+        if (draft != null) {
+            ((MainWindow) active_window).report_draft (draft);
+        }
+
         if (args.length > 2 && args[1] == "--crash" && Regex.match_simple ("^[0-9]+$", args[2])) {
             ((MainWindow) active_window).report_crash (args[2]);
         }
 
         return 0;
+    }
+
+    private static Draft? read_draft (File file) {
+        try {
+            var info = file.query_info (FileAttribute.STANDARD_SIZE + "," + FileAttribute.STANDARD_TYPE, FileQueryInfoFlags.NONE);
+            if (info.get_file_type () != FileType.REGULAR || info.get_size () > Draft.MAX_SIZE) {
+                return null;
+            }
+
+            uint8[] data;
+            file.load_contents (null, out data, null);
+            return Draft.parse ((string) data);
+        } catch (Error e) {
+            return null;
+        }
     }
 
     public static int main (string[] args) {

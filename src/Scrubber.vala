@@ -83,8 +83,9 @@ public class Feedback.Scrubber : Object {
     }
 
     private string replace_word (string text, string kind, string word, string replacement) {
-        // Short words would hit ordinary text, and these two are not personal
-        if (word.char_count () < 3 || word == "localhost" || word == "root") {
+        // Short words would hit ordinary text, and these are not personal. "oculus" is every PC's default name, and
+        // replacing it would mangle package names and the system's own
+        if (word.char_count () < 3 || word == "localhost" || word == "root" || word.down () == "oculus") {
             return text;
         }
 

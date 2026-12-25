@@ -35,6 +35,7 @@ executable(
     'src/CrashRecord.vala',
     'src/CrashWatcher.vala',
     'src/Diagnostics.vala',
+    'src/Draft.vala',
     'src/Engines.vala',
     'src/GitHub.vala',
     'src/InstalledApps.vala',

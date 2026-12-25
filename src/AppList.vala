@@ -4,10 +4,12 @@
  */
 
 /**
- * Which installed apps are listed under "Apps": everything Oculus writes or forks, and everything installed by default.
+ * Which installed apps are listed under "Apps": everything Oculus writes or forks, everything installed by default, and
+ * everything from the Oculus app source. All that Oculus ships is Oculus's to fix, whoever wrote it.
  */
 namespace Feedback.AppList {
     public const string OCULUS_ID_PREFIX = "com.oculusdesktop.";
+    public const string OCULUS_REMOTE = "oculus";
 
     private const string[] INTERPRETERS = { "sh", "bash", "env", "gjs", "flatpak" };
 
@@ -32,11 +34,12 @@ namespace Feedback.AppList {
      * @param source where its desktop file is
      * @param shown whether the launcher shows it
      * @param preinstalled the Flatpak apps installed on first boot
+     * @param from_oculus the installed Flatpak apps that came from the Oculus app source
      */
-    public bool should_list (string app_id, Origin origin, bool shown, GenericSet<string> preinstalled) {
+    public bool should_list (string app_id, Origin origin, bool shown, GenericSet<string> preinstalled, GenericSet<string> from_oculus) {
         switch (origin) {
             case Origin.FLATPAK:
-                return app_id.has_prefix (OCULUS_ID_PREFIX) || preinstalled.contains (app_id);
+                return app_id.has_prefix (OCULUS_ID_PREFIX) || preinstalled.contains (app_id) || from_oculus.contains (app_id);
             case Origin.IMAGE:
                 return shown || preinstalled.contains (app_id);
             default:
@@ -71,6 +74,19 @@ namespace Feedback.AppList {
         }
 
         return owner.has_prefix ("oculus-") ? name : "";
+    }
+
+    /** The apps of the Oculus source in the output of `flatpak list --app --columns=application,origin` */
+    public GenericSet<string> parse_origins (string text) {
+        var apps = new GenericSet<string> (str_hash, str_equal);
+        foreach (unowned var line in text.split ("\n")) {
+            var fields = line.split ("\t");
+            if (fields.length == 2 && fields[1].strip () == OCULUS_REMOTE) {
+                apps.add (fields[0].strip ());
+            }
+        }
+
+        return apps;
     }
 
     /** The app ids in /usr/share/oculus/preinstall.list: one per line, "#" starts a comment */

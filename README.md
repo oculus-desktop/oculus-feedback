@@ -3,7 +3,8 @@ Report a problem with Oculus Desktop: pick an app or component, say what happene
 Reports are filed with the GitHub CLI (`gh`), from your own account, on the
 [Oculus Desktop issue tracker](https://github.com/oculus-desktop/os-image/issues). Nothing is posted until you press Post.
 
-The Apps list holds every installed app that Oculus writes or forks, and every default-installed one. An app needs a
+The Apps list holds every installed app that Oculus writes or forks, every default-installed one and every one from
+the Oculus app source. An app needs a
 `bugtracker` URL in its metainfo to be listed.
 
 ## AI investigation
@@ -18,6 +19,13 @@ run read-only (`--check-command` vets each shell command), but they read unscrub
 their provider; Feedback says so before starting one.
 
 Based on upstream work by elementary, Inc. ([elementary/feedback](https://github.com/elementary/feedback)).
+
+## Drafts from coding agents
+
+`com.oculusdesktop.feedback --draft FILE` opens the review page filled in from a JSON file that a coding agent wrote
+(the `oculus-report` skill): `component` (an app id or a package name) and `what_happened`, and optionally `title`,
+`expected`, `steps`, `cause`, `evidence`, `logs`, `area` and `written_by`. The text is scrubbed like any other report,
+says that AI wrote it, and is posted only when the person presses Post.
 
 ## Crash notifications
 

@@ -13,6 +13,7 @@
 namespace Feedback.Routing {
     public const string CENTRAL_REPO = "oculus-desktop/os-image";
     private const string OCULUS_ORG_PREFIX = "https://github.com/oculus-desktop/";
+    public const string CENTRAL_URL = "https://github.com/oculus-desktop/os-image/issues";
 
     public bool goes_to_central (string bugtracker_url, bool ai_assisted) {
         return ai_assisted || bugtracker_url.has_prefix (OCULUS_ORG_PREFIX);
