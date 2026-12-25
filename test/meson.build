@@ -61,3 +61,35 @@ github_test = executable(
 )
 
 test('Filing through the GitHub CLI', github_test)
+
+# The window, the report flow and the investigators, with stand-ins for every program and service they use.
+# Skips without a display.
+configure_file(
+    input: meson.project_source_root() / 'data' / 'gschema.xml',
+    output: 'com.oculusdesktop.feedback.gschema.xml',
+    copy: true
+)
+test_schemas = custom_target('test-schemas',
+    output: 'gschemas.compiled',
+    command: [find_program('glib-compile-schemas'), '--targetdir=@OUTDIR@', meson.current_build_dir()]
+)
+
+ui_test = executable(
+    'UiTest',
+    'UiTest.vala',
+    app_sources,
+    config_file,
+    dependencies: app_deps,
+    vala_args: ['--define', 'TESTS'],
+    build_by_default: false
+)
+
+test('Window, report flow and investigators', ui_test,
+    depends: [test_schemas, feedback],
+    env: {
+        'GSETTINGS_SCHEMA_DIR': meson.current_build_dir(),
+        'FEEDBACK_PROGRAM': feedback.full_path()
+    },
+    is_parallel: false,
+    timeout: 120
+)

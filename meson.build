@@ -21,8 +21,8 @@ config_file = configure_file(
     configuration: config_data
 )
 
-executable(
-    meson.project_name(),
+# Also built into the widget tests
+app_sources = files(
     'src/Application.vala',
     'src/MainWindow.vala',
     'src/Widgets/CategoryRow.vala',
@@ -49,9 +49,9 @@ executable(
     'src/Run.vala',
     'src/Scrubber.vala',
     'src/SourceTree.vala',
-    'src/SystemInfo.vala',
-    config_file,
-    dependencies: [
+    'src/SystemInfo.vala'
+)
+app_deps = [
         appstream_dep,
         dependency('glib-2.0'),
         dependency('gobject-2.0'),
@@ -64,7 +64,13 @@ executable(
         dependency('marble-core-1'),
         meson.get_compiler('vala').find_library('posix'),
         dependency('libadwaita-1', version: '>=1.4.0')
-    ],
+    ]
+
+feedback = executable(
+    meson.project_name(),
+    app_sources,
+    config_file,
+    dependencies: app_deps,
     install : true
 )
 

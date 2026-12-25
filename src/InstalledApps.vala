@@ -13,6 +13,8 @@ namespace Feedback.InstalledApps {
             FileUtils.get_contents (PREINSTALL_LIST, out text);
         } catch (FileError e) {
             debug ("%s", e.message);
+            // A failed read leaves the out argument null, which would list nothing at all
+            text = "";
         }
 
         var preinstalled = AppList.parse_preinstall (text);

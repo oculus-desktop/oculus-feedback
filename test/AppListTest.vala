@@ -49,14 +49,14 @@ private void test_crashed () {
     var programs = new HashTable<string, string> (str_hash, str_equal);
     programs["com.oculusdesktop.files"] = "com.oculusdesktop.files";
 
-    assert (Feedback.AppList.crashed ("/app/bin/web", "com.oculusdesktop.web", "", ids, programs) == "com.oculusdesktop.web");
-    assert (Feedback.AppList.crashed ("/app/bin/steam", "com.valvesoftware.Steam", "", ids, programs) == "");
-    assert (Feedback.AppList.crashed ("/usr/bin/com.oculusdesktop.files", "", "oculus-files", ids, programs) == "com.oculusdesktop.files");
+    assert_cmpstr (Feedback.AppList.crashed ("/app/bin/web", "com.oculusdesktop.web", "", ids, programs), CompareOperator.EQ, "com.oculusdesktop.web");
+    assert_cmpstr (Feedback.AppList.crashed ("/app/bin/steam", "com.valvesoftware.Steam", "", ids, programs), CompareOperator.EQ, "");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/com.oculusdesktop.files", "", "oculus-files", ids, programs), CompareOperator.EQ, "com.oculusdesktop.files");
     programs["bash"] = "scripted";
-    assert (Feedback.AppList.crashed ("/usr/bin/bash", "", "bash", ids, programs) == "");
-    assert (Feedback.AppList.crashed ("/usr/bin/gala", "", "oculus-gala", ids, programs) == "gala");
-    assert (Feedback.AppList.crashed ("/usr/bin/mutter", "", "mutter", ids, programs) == "");
-    assert (Feedback.AppList.crashed ("/home/sam/build/com.oculusdesktop.files", "", "", ids, programs) == "");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/bash", "", "bash", ids, programs), CompareOperator.EQ, "");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/gala", "", "oculus-gala", ids, programs), CompareOperator.EQ, "gala");
+    assert_cmpstr (Feedback.AppList.crashed ("/usr/bin/mutter", "", "mutter", ids, programs), CompareOperator.EQ, "");
+    assert_cmpstr (Feedback.AppList.crashed ("/home/sam/build/com.oculusdesktop.files", "", "", ids, programs), CompareOperator.EQ, "");
 }
 
 public int main (string[] args) {

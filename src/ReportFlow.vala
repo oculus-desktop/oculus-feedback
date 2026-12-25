@@ -297,8 +297,17 @@ public class Feedback.ReportFlow : Gtk.Box {
             var upstream = button (_("Report Upstream"));
             upstream.tooltip_text = component.bugtracker;
             upstream.clicked.connect (() => {
-                new Gtk.UriLauncher (component.bugtracker).launch.begin (get_root () as Gtk.Window, null);
-                close_requested ();
+                var uri_launcher = new Gtk.UriLauncher (component.bugtracker);
+                // Closing before the browser has been asked takes the parent window from under the launch
+                uri_launcher.launch.begin (get_root () as Gtk.Window, null, (obj, res) => {
+                    try {
+                        uri_launcher.launch.end (res);
+                    } catch (Error e) {
+                        warning ("Failed to launch \"%s\": %s", component.bugtracker, e.message);
+                    }
+
+                    close_requested ();
+                });
             });
             buttons += upstream;
         }

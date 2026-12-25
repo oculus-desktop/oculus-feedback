@@ -113,6 +113,7 @@ public class Feedback.Application : Gtk.Application {
         }
     }
 
+#if !TESTS
     public static int main (string[] args) {
         // The hook a coding agent runs before each shell command (see AgentInvestigator)
         if (args.length > 1 && args[1] == "--check-command") {
@@ -126,6 +127,7 @@ public class Feedback.Application : Gtk.Application {
         var app = new Application ();
         return app.run (args);
     }
+#endif
 
     private static int watch_crashes () {
         localize ();
