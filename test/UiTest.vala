@@ -1123,6 +1123,12 @@ public static int main (string[] args) {
     Environment.set_variable ("GSETTINGS_BACKEND", "memory", true);
     Environment.set_variable ("GIO_USE_VFS", "local", true);
     write_programs ();
+    // Links open in a stand-in: on a real desktop the tests must not start a browser
+    put ("data/applications/browser.desktop",
+         "[Desktop Entry]\nType=Application\nName=Browser\nExec=true %u\nNoDisplay=true\n"
+         + "MimeType=x-scheme-handler/http;x-scheme-handler/https;\n");
+    put ("config/mimeapps.list", "[Default Applications]\nx-scheme-handler/http=browser.desktop\n"
+         + "x-scheme-handler/https=browser.desktop\n");
     install_app ("com.oculusdesktop.Drift", "Drift", "https://github.com/oculus-desktop/oculus-drift/issues");
     install_app ("org.example.Paint", "Paint", "https://example.invalid/bugs");
 
